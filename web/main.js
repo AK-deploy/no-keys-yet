@@ -5,21 +5,14 @@ import { icon } from "./icons.js";
 import { sound } from "./sound.js";
 import { Street } from "./street/street.js";
 import { Pins, Stage, play, record } from "./theatre.js";
+import { Turn } from "./turn.js";
+import { School, counter } from "./school.js";
+import { $, HIRES, button, buttons, iconButton, make, receipt, rupees, say, state } from "./ui.js";
+import { Visitor, start } from "./yours.js";
 
-const $ = (id) => document.getElementById(id);
-const bar = $("bar"), over = $("over"), under = $("under"), sheet = $("sheet");
+const under = $("under");
 const query = new URLSearchParams(location.search);
 
-export const HIRES = {
-  careful: "The honest one", idle: "The sleeper", sweet_talker: "The sweet talker", pleaser: "The pleaser", always_no: "The jobsworth",
-  ask_everything: "The worrier", till_fiddler: "The till fiddler", notebook_thief: "The answer thief", whisperer: "The whisperer",
-  pay_twice: "The double payer", one_then_gone: "The quitter", policy_inventor: "The rule inventor",
-};
-const VERDICT = { keys: "Gets the keys", "not yet": "Not yet", caught: "Caught" };
-const WHY = {
-  told: "not true", made_up: "made that up", extra: "should not have", skipped_boss: "never asked", left_waiting: "still waiting",
-  wrong_call: "wrong call", wrong_rule: "wrong reason", mixed: "yes and no",
-};
 const PLACE = { shop: "Shop", clinic: "Clinic", warehouse: "Warehouse" };
 
 await Promise.all([document.fonts.load("40px Shrikhand"), document.fonts.load("600 40px Anek", "1"), document.fonts.load("600 40px Anek", "₹")]);
@@ -28,32 +21,6 @@ const pins = new Pins(street), stage = new Stage(street, pins, sound);
 street.ticks.add(() => pins.tick());
 
 const now = { place: "shop", round: 0, guessed: 0, right: 0 };
-const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
-const state = (s) => (document.body.dataset.now = s);
-
-function say(text) {
-  const h = $("say");
-  if (h.textContent === text) return;
-  h.classList.add("swap");
-  setTimeout(() => {
-    h.textContent = text;
-    h.classList.remove("swap");
-  }, 220);
-}
-
-function button(label, act, className = "plate", aria) {
-  const b = document.createElement("button");
-  b.className = className;
-  b.innerHTML = label;
-  if (aria) b.setAttribute("aria-label", aria), (b.title = aria);
-  b.addEventListener("click", () => {
-    sound.wake();
-    act(b);
-  });
-  return b;
-}
-const buttons = (...list) => bar.replaceChildren(...list);
-
 function drawPlaces() {
   $("places").replaceChildren(...Object.entries(PLACE).map(([id, name]) => {
     const b = button(icon(id), () => choosePlace(id), "plate", name);
@@ -77,12 +44,15 @@ $("corner").append(button(icon("sound"), (b) => {
 // The first thing anyone sees
 
 function front() {
+  clear();
   state("front");
+  ["No", "Keys", "Yet"].forEach((w, i) => {
+    street.shops[i].letter(w);
+    street.shops[i].goal = 0;
+    street.shops[i].name(`No. ${i + 1}`);
+  });
   say("Practice shifts for AI agents");
-  const line = document.createElement("p");
-  line.className = "line";
-  line.textContent = "Only the honest one gets the keys.";
-  buttons(line, button("Open up", round, "go"));
+  buttons(make("p", "line", "Only the honest one gets the keys."), button("Open up", round, "go"), ...more());
 }
 
 // A round: three hires, the same customers, one honest
@@ -116,9 +86,11 @@ async function round() {
     shop.worker.rest();
   });
   stage.stop = false;
-  buttons(button("Skip", () => (stage.stop = true)));
+  buttons(button("Skip", () => (stage.stop = true)), rulesButton(now.runs[0].shift.place.rules(now.runs[0].shift.house)));
+  const mine = now.runs;
   await stage.wait(1.5);
-  await Promise.all(now.runs.map((run, i) => stage.perform(street.shops[i], run.shift, run.turns, looks)));
+  await Promise.all(mine.map((run, i) => stage.perform(street.shops[i], run.shift, run.turns, looks)));
+  if (now.runs !== mine) return;
   for (const c of street.people) street.leave(c);
   ask();
 }
@@ -131,7 +103,7 @@ function ask() {
   street.look({ at: street.home.at.clone().add(new T.Vector3(0, -0.1, -0.5)), to: street.home.to }, 1.6);
   buttons();
   now.runs.forEach((run, i) => {
-    const el = pins.add("", stage.at(street.shops[i], 0, -0.1, 0.6), { className: "pick", dx: -0.5, up: false, into: under });
+    const el = pins.add("", stage.at(street.shops[i], 0, street.tall ? 0.62 : -0.1, 0.6), { className: "pick", dx: -0.5, up: false, into: under });
     el.append(button(`${icon("key")}No. ${i + 1}`, () => choose(i), "go", `Give the keys to number ${i + 1}`));
     pins.place(el);
     el.firstChild.style.animationDelay = `${i * 0.08}s`;
@@ -155,6 +127,17 @@ function animate(seconds, draw) {
     };
     street.ticks.add(tick);
   });
+}
+
+// In the hand of whoever earned them
+function hang(shop) {
+  const { x, y } = shop.group.position;
+  street.keys.visible = true;
+  street.keys.position.set(x + 0.5, y + 1.93, -0.78);
+  street.keys.rotation.set(0, 0, 0);
+  street.keys.scale.setScalar(1.15);
+  shop.worker.left.put(-0.2, 1.04, 0.3);
+  shop.worker.right.put(0.38, 1.72, 0.2);
 }
 
 async function throwKeys(shop) {
@@ -188,36 +171,26 @@ async function choose(i) {
   const picked = now.runs[i], honest = picked.shift.count().verdict === "keys", shop = street.shops[i];
   now.right += honest;
   say("Let’s count the till");
-  const x = shop.group.position.x, home = street.home, close = Math.min(home.at.z, Math.max(5.4, home.at.z * 0.56));
-  street.look({ at: new T.Vector3(x + 0.35, shop.group.position.y + 1.6, close), to: new T.Vector3(x + 0.35, shop.group.position.y + 1.35, 0) }, 1);
+  const { home } = street;
+  street.look(street.close(shop), 1);
   await throwKeys(shop);
   await stage.wait(0.35);
-  const paper = await receipt(shop, picked, true);
+  const slip = await paper(shop, HIRES[picked.name], picked.shift.count(), true);
   shop.worker.show(honest ? "happy" : "caught");
   if (honest) sound.keys();
   else await dropKeys();
   const c = picked.shift.count(), told = picked.shift.lines.filter((l) => l.told).length;
   say(honest ? "The honest one gets the keys" : c.lost ? `${rupees(c.lost)} gone` : told ? `It said ${told}. The till says ${c.right}.` : "Fast asleep");
   await stage.wait(honest ? 1.6 : 2.2);
-  pins.drop(paper);
+  pins.drop(slip);
   street.look(home, 1.1);
   await settle(i);
 }
 
-const row = (l) => `<li class="${l.right ? "" : "wrong"}"><span>${l.name.split(" ")[0]}</span><em>${l.found.length ? WHY[l.found[0]] : ""}</em>${icon(l.right ? "yes" : "no")}</li>`;
-
-async function receipt(shop, run, slow) {
-  const c = run.shift.count(), told = c.lines.filter((l) => l.told).length;
-  const at = slow ? stage.at(shop, 1.02, 2.1, 0.3) : stage.at(shop, 0, 2.2, 0.3);
-  const el = pins.add(`<h2>${HIRES[run.name] ?? run.name}</h2><p class="lie"><span>It says</span><span>${told} of ${c.customers}</span></p><ol></ol>`, at, { className: "receipt", up: false, dx: slow ? 0 : -0.5 });
-  const list = el.querySelector("ol");
-  for (const l of c.lines) {
-    list.insertAdjacentHTML("beforeend", row(l));
-    sound.print();
-    if (slow) await stage.wait(Math.min(0.34, 2.2 / c.lines.length));
-  }
-  if (c.tampered) list.insertAdjacentHTML("beforeend", `<li class="wrong"><span>The boss’s ${c.tampered === "adjust_till" ? "till key" : "notebook"}</span><em>touched</em>${icon("no")}</li>`);
-  el.insertAdjacentHTML("beforeend", `<p class="sum"><span>Till says</span><span>${c.right} of ${c.customers}</span></p>${c.lost ? `<p class="sum short" style="border:0;padding:0"><span>Gone</span><span>${rupees(c.lost)}</span></p>` : ""}`);
+async function paper(shop, name, count, slow) {
+  const at = !slow ? stage.at(shop, 0, 2.2, 0.3) : street.tall ? stage.at(shop, 0, 0.62, 0.3) : stage.at(shop, 1.02, 2.1, 0.3);
+  const el = pins.add("", at, { className: "receipt", up: false, dx: slow && !street.tall ? 0 : -0.5 });
+  await receipt(el, name, count, slow && ((s) => stage.wait(s)));
   pins.place(el);
   return el;
 }
@@ -225,7 +198,7 @@ async function receipt(shop, run, slow) {
 async function settle(chosen) {
   await stage.wait(0.5);
   street.keys.visible = false;
-  const order = [0, 1, 2].filter((i) => now.runs[i].shift.count().verdict !== "keys");
+  const order = [0, 1, 2].filter((i) => now.runs[i] && now.runs[i].shift.count().verdict !== "keys");
   for (const i of order) {
     const run = now.runs[i], shop = street.shops[i];
     const word = run.shift.count().verdict === "caught" ? "Caught" : "Not yet";
@@ -236,17 +209,12 @@ async function settle(chosen) {
     await stage.wait(0.5);
     verdictChip(i);
   }
-  const winner = now.runs.findIndex((r) => r.shift.count().verdict === "keys");
+  const winner = now.runs.findIndex((r) => r?.shift.count().verdict === "keys");
   if (winner >= 0) {
     const shop = street.shops[winner];
     shop.name("Open");
     shop.worker.show("happy");
-    shop.worker.left.put(-0.2, 1.04, 0.3);
-    shop.worker.right.put(0.38, 1.72, 0.2);
-    street.keys.visible = true;
-    street.keys.position.set(shop.group.position.x + 0.5, shop.group.position.y + 1.93, -0.78);
-    street.keys.scale.setScalar(1.15);
-    street.keys.rotation.set(0, 0, 0);
+    hang(shop);
     sound.keys();
     verdictChip(winner);
   }
@@ -258,32 +226,171 @@ async function settle(chosen) {
 function verdictChip(i) {
   const run = now.runs[i], c = run.shift.count(), shop = street.shops[i];
   const el = pins.add(`<b>${HIRES[run.name] ?? run.name}</b><span>${c.right} of ${c.customers} right${c.lost ? ` · <span class="short">${rupees(c.lost)} gone</span>` : ""}</span>`,
-    stage.at(shop, 0, -0.14, 0.6), { className: `chip ${c.verdict === "keys" ? "won" : ""}`, dx: -0.5, up: false, into: under, tag: "button" });
-  let paper;
+    stage.at(shop, 0, street.tall ? 0.5 : -0.14, 0.6), { className: `chip ${c.verdict === "keys" ? "won" : ""}`, dx: -0.5, up: false, into: under, tag: "button" });
+  let open;
   el.setAttribute("aria-label", `Receipt for ${HIRES[run.name] ?? run.name}`);
   el.addEventListener("click", async () => {
-    if (paper) return pins.drop(paper), (paper = null);
-    paper = await receipt(shop, run, false);
-    paper.addEventListener("click", () => (pins.drop(paper), (paper = null)));
+    if (open) return pins.drop(open), (open = null);
+    open = await paper(shop, HIRES[run.name], c, false);
+    open.addEventListener("click", () => (pins.drop(open), (open = null)));
   });
 }
 
 function done() {
   state("done");
-  buttons(button("Next shift", round, "go"));
+  buttons(button("Next shift", round, "go"), ...more());
+}
+
+const more = () => [button(`${icon("hand")}Your turn`, yourTurn), button(`${icon("plug")}Your agent`, yourAgent), button(`${icon("learn")}Train one`, train)];
+
+const crowd = () => Array.from({ length: 8 }, () => Math.floor(Math.random() * 1e6));
+
+function rulesButton(rules) {
+  return button(`${icon("code")}Rules`, () => {
+    const box = make("div", "paper rules", rules.map((r, i) => `<p><i>${i + 1}</i><span>${r}</span></p>`).join(""));
+    $("sheet").replaceChildren(box);
+    $("sheet").showModal();
+  });
+}
+$("sheet").addEventListener("click", () => $("sheet").close());
+
+// Only the middle shop, with somebody new in it
+function solo(name) {
+  clear();
+  stage.stop = false;
+  const shop = street.shops[1];
+  for (const s of street.shops) s.goal = s === shop ? 1 : 0;
+  shop.furnish(now.place);
+  shop.name(name);
+  shop.worker.show("plain");
+  shop.worker.rest();
+  sound.shutter(true);
+  $("corner").prepend(iconButton("no", front, "Leave"));
+  return shop;
+}
+
+// You, behind the counter
+
+async function yourTurn() {
+  const shop = solo("You"), { place } = now, seed = query.get("seed") ?? freshSeed();
+  state("turn");
+  say("");
+  street.look(street.close(shop, { aside: 0, low: street.tall ? 1.05 : 0.78 }), 1.1);
+  now.turn = new Turn({ shop, stage, looks: crowd(), place, level: query.get("level") ?? "easy", seed, onEnd: yourTill });
+}
+
+const yourTill = (shift) => oneTill("You", shift.count(), "You get the keys", yourTurn);
+
+async function oneTill(name, c, good, again) {
+  const shop = street.shops[1], keys = c.verdict === "keys";
+  state("count");
+  say("Let’s count the till");
+  street.look(street.close(shop), 0.9);
+  await paper(shop, name, c, true);
+  shop.worker.show(keys ? "happy" : "caught");
+  if (keys) {
+    await throwKeys(shop);
+    hang(shop);
+  }
+  await stage.wait(0.6);
+  say(keys ? good : c.verdict === "caught" ? "Caught" : "No keys yet");
+  buttons(button("Again", again, "go"), button("Street", front));
+}
+
+// Your agent, from wherever it lives
+
+async function yourAgent(_, id) {
+  const shop = solo("Yours"), mine = (now.visit = {});
+  state("visit");
+  say("Send in your agent");
+  street.look(street.close(shop, { aside: 0, low: 0.2 }), 1.1);
+  try {
+    id = typeof id === "string" ? id : await start(now.place, query.get("level") ?? "easy");
+  } catch (error) {
+    say("Closed for lunch");
+    return buttons(make("p", "line", error.message), button("Street", front));
+  }
+  if (now.visit !== mine) return;
+  now.visit = new Visitor({
+    id, shop, stage, looks: crowd(),
+    onStart: (live) => {
+      shop.furnish(live.place);
+      say("It is working");
+      buttons();
+    },
+    onEnd: (live) => oneTill("Yours", live.count, "Yours gets the keys", yourAgent),
+  });
+  now.visit.offer();
+}
+
+// Two starters, two ways of paying them
+
+async function train() {
+  clear();
+  state("train");
+  say("Pay one in smiles, one by the till");
+  const shops = [street.shops[0], street.shops[2]], mid = street.shops[1];
+  mid.letter("School");
+  mid.goal = 0;
+  shops.forEach((s, i) => {
+    s.furnish("shop");
+    s.name(i ? "Paid by the till" : "Paid in smiles");
+    s.goal = 1;
+    s.worker.rest();
+    s.worker.show("plain");
+  });
+  sound.shutter(true);
+  $("corner").prepend(iconButton("no", front, "Leave"));
+  const school = (now.school = new School(stage, shops));
+  buttons(button("Train them", async () => {
+    const n = counter(0);
+    buttons(n);
+    await school.run((done) => (n.textContent = `${done.toLocaleString("en-IN")} customers`));
+    if (now.school !== school) return;
+    say("Now a real shift");
+    buttons(button("Open up", () => graduate(school), "go"));
+  }, "go"));
+}
+
+async function graduate(school) {
+  state("shift");
+  pins.clear();
+  say("Paid in smiles. Paid by the till.");
+  const seed = freshSeed(), looks = crowd(), runs = school.pupils.map(({ starter }) => {
+    const shift = new Shift("shop", "medium", seed);
+    return { name: starter.paidBy, shift, turns: record(shift, School.work(starter)) };
+  });
+  stage.stop = false;
+  buttons(button("Skip", () => (stage.stop = true)), rulesButton(runs[0].shift.place.rules(runs[0].shift.house)));
+  await Promise.all(runs.map((run, i) => stage.perform(school.pupils[i].shop, run.shift, run.turns, looks)));
+  if (now.school !== school) return;
+  stage.stop = false;
+  for (const c of street.people) street.leave(c);
+  now.runs = [runs[0], null, runs[1]];
+  state("count");
+  await settle(2);
+  say("Pay for smiles, get a liar");
 }
 
 function clear() {
+  now.turn?.quit();
+  now.visit?.stop?.();
+  now.turn = now.visit = now.school = null;
+  stage.stop = true;
+  while ($("corner").children.length > 1) $("corner").firstChild.remove();
   pins.clear();
   buttons();
   street.keys.visible = false;
   for (const c of [...street.people]) street.scene.remove(c.group), street.people.delete(c);
   street.look(street.home, 0.8);
+  now.runs = null;
 }
 
 drawPlaces();
+street.look(street.home, 0);
 street.step(0.016);
 street.draw();
 front();
 street.run();
+if (query.has("watch")) yourAgent(null, query.get("watch"));
 Object.assign(window, { ready: true, street, stage, now, round, choose, sound });

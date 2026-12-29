@@ -5,6 +5,8 @@ import { drawFaces, groundPaint, wallPaint } from "./paint.js";
 import { Customer, mesh } from "./people.js";
 import { PITCH, STEP, Shop, TALL, WIDE } from "./shop.js";
 
+const FLOOR = 3.42;
+
 const std = (color, roughness = 0.8, more) => new T.MeshStandardMaterial({ color, roughness, ...more });
 
 function sky(renderer) {
@@ -39,23 +41,21 @@ export class Street {
     this.view = { at: this.eye.at.clone(), to: this.eye.to.clone(), fov: 30 };
 
     const sun = (this.sun = new T.DirectionalLight("#ffe2b4", 4.6));
-    sun.position.set(-5.4, 7.4, 8.2);
-    sun.target.position.set(0, 0.8, 0);
     sun.castShadow = true;
     sun.shadow.mapSize.set(4096, 4096);
-    Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 5, bottom: -5, near: 2, far: 24 });
+    Object.assign(sun.shadow.camera, { near: 2, far: 24 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
     sun.shadow.radius = 2.4;
     s.add(sun, sun.target);
 
-    this.wall();
     this.shops = [["No", "red"], ["Keys", "gold"], ["Yet", "green"]].map(([word, paint], i) => {
       const shop = new Shop(i, word, paint);
       s.add(shop.group);
       return shop;
     });
     this.people = new Set();
+    this.build(innerWidth / innerHeight < 0.9);
     this.key();
 
     this.composer = new T.EffectComposer(r, new T.WebGLRenderTarget(1, 1, { type: T.HalfFloatType, samples: 4 }));
@@ -71,34 +71,50 @@ export class Street {
     addEventListener("resize", () => this.resize());
   }
 
-  wall() {
-    const paint = new T.MeshStandardMaterial({ ...wallPaint(), roughness: 0.94 }), s = this.scene, high = 5.2;
-    const block = (w, h, x, y, z = 0) => {
-      const m = mesh(new T.BoxGeometry(w, h, 0.3), paint, s, x, y, z - 0.1), uv = m.geometry.attributes.uv, p = m.geometry.attributes.position;
-      for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + x) / 9 + 0.5, (p.getY(i) + y) / high);
-      return m;
+  // Wide windows get three shops in a row. Tall ones get a building with a shop on every floor.
+  build(tall) {
+    this.tall = tall;
+    const s = (this.walls = new T.Group()), high = 5.2;
+    this.scene.add(s);
+    this.paint ??= new T.MeshStandardMaterial({ ...wallPaint(), roughness: 0.94 });
+    this.paving ??= new T.MeshStandardMaterial({ ...groundPaint(), roughness: 0.95 });
+    const block = (w, h, x, y) => {
+      const m = mesh(new T.BoxGeometry(w, h, 0.3), this.paint, s, x, y, -0.1), uv = m.geometry.attributes.uv, p = m.geometry.attributes.position;
+      const base = tall ? Math.floor((y + 0.01) / FLOOR) * FLOOR : 0;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + x) / 9 + 0.5 + base * 0.13, (p.getY(i) + y - base) / high);
     };
-    const gap = PITCH - WIDE;
-    for (const x of [-0.5, 0.5]) block(gap, STEP + TALL + 0.05, x * PITCH, (STEP + TALL) / 2);
-    for (const side of [-1, 1]) block(6, STEP + TALL + 0.05, side * (PITCH + WIDE / 2 + 3), (STEP + TALL) / 2);
-    block(24, 2.6, 0, STEP + TALL + 1.3);
-    // a ledge that throws a long shadow
-    mesh(new T.BoxGeometry(24, 0.09, 0.62), std("#d9cfb4", 0.9), s, 0, STEP + TALL + 0.83, 0.26);
-    mesh(new T.BoxGeometry(24, STEP, 1.05), std("#9c8f7c", 0.95), s, 0, STEP / 2, 0.02);
-    const ground = mesh(new T.PlaneGeometry(26, 13), new T.MeshStandardMaterial({ ...groundPaint(), roughness: 0.95 }), s, 0, 0, 6.5);
+    const wall = STEP + TALL + 0.05, ledge = std("#d9cfb4", 0.9), stone = std("#9c8f7c", 0.95);
+    this.shops.forEach((shop, i) => shop.group.position.set(tall ? 0 : (i - 1) * PITCH, tall ? (2 - i) * FLOOR : 0, 0));
+    if (tall) {
+      for (let f = 0; f < 3; f++) {
+        for (const side of [-1, 1]) block(6, wall, side * (WIDE / 2 + 3), f * FLOOR + wall / 2);
+        block(15, f === 2 ? 5 : FLOOR - wall, 0, f * FLOOR + wall + (f === 2 ? 5 : FLOOR - wall) / 2);
+        mesh(new T.BoxGeometry(15, STEP, f ? 1.75 : 1.05), stone, s, 0, f * FLOOR + STEP / 2, f ? 0.37 : 0.02);
+      }
+      mesh(new T.BoxGeometry(15, 0.09, 0.62), ledge, s, 0, 2 * FLOOR + STEP + TALL + 0.83, 0.26);
+    } else {
+      for (const x of [-0.5, 0.5]) block(PITCH - WIDE, wall, x * PITCH, wall / 2);
+      for (const side of [-1, 1]) block(12, wall, side * (PITCH + WIDE / 2 + 6), wall / 2);
+      block(36, 4, 0, wall + 2 - 0.05);
+      mesh(new T.BoxGeometry(36, 0.09, 0.62), ledge, s, 0, STEP + TALL + 0.83, 0.26);
+      mesh(new T.BoxGeometry(36, STEP, 1.05), stone, s, 0, STEP / 2, 0.02);
+    }
+    const ground = mesh(new T.PlaneGeometry(26, 13), this.paving, s, 0, 0, 6.5);
     ground.rotation.x = -Math.PI / 2;
     ground.castShadow = false;
-    // meters, pipes, pots
     const pipe = std("#8f8a7c", 0.5, { metalness: 0.4 });
-    for (const x of [-PITCH / 2 - 0.12, PITCH / 2 + 0.1]) {
-      mesh(new T.CylinderGeometry(0.022, 0.022, 3.2, 12), pipe, s, x, 1.75, 0.09);
-      mesh(new T.RoundedBoxGeometry(0.2, 0.28, 0.1, 3, 0.02), std("#d8d2c0", 0.5), s, x + 0.12, 1.75, 0.11);
-      const dial = mesh(new T.CircleGeometry(0.055, 24), new T.MeshPhysicalMaterial({ color: "#20302c", roughness: 0.1, clearcoat: 1 }), s, x + 0.12, 1.8, 0.163);
-      dial.castShadow = false;
+    const meter = (x, y) => {
+      mesh(new T.RoundedBoxGeometry(0.2, 0.28, 0.1, 3, 0.02), std("#d8d2c0", 0.5), s, x + 0.12, y, 0.11);
+      mesh(new T.CircleGeometry(0.055, 24), new T.MeshPhysicalMaterial({ color: "#20302c", roughness: 0.1, clearcoat: 1 }), s, x + 0.12, y + 0.05, 0.163).castShadow = false;
+    };
+    const run = tall ? 3 * FLOOR : 3.2;
+    for (const x of tall ? [WIDE / 2 + 0.34] : [-PITCH / 2 - 0.12, PITCH / 2 + 0.1]) {
+      mesh(new T.CylinderGeometry(0.022, 0.022, run, 12), pipe, s, x, run / 2 + 0.15, 0.09);
+      for (let f = 0; f < (tall ? 3 : 1); f++) meter(x, f * FLOOR + 1.75);
     }
-    const pot = (x, z, size) => {
+    const pot = (x, y, z, size) => {
       const g = new T.Group();
-      g.position.set(x, 0, z);
+      g.position.set(x, y, z);
       g.scale.setScalar(size);
       mesh(new T.LatheGeometry([[0, 0], [0.13, 0], [0.18, 0.3], [0.205, 0.31], [0.205, 0.37], [0.17, 0.37], [0.165, 0.32], [0, 0.32]].map(([a, b]) => new T.Vector2(a, b)), 28), std("#b5583a", 0.85), g);
       const leaf = new T.SphereGeometry(1, 10, 8), green = [std("#2f6b3a", 0.6), std("#4a8a45", 0.6), std("#3b7a4a", 0.55)];
@@ -111,10 +127,18 @@ export class Street {
       }
       s.add(g);
     };
-    pot(-PITCH / 2, 0.75, 0.95);
-    pot(PITCH / 2 + 0.05, 0.72, 0.8);
-    pot(PITCH * 1.5 + 0.35, 0.8, 1.1);
-    pot(-PITCH * 1.5 - 0.4, 0.8, 1.05);
+    if (tall) for (let f = 0; f < 3; f++) pot(WIDE / 2 + 0.62, f * FLOOR + (f ? STEP : 0), 0.5, 0.9 - f * 0.08);
+    else {
+      pot(-PITCH / 2, 0, 0.75, 0.95);
+      pot(PITCH / 2 + 0.05, 0, 0.72, 0.8);
+      pot(PITCH * 1.5 + 0.35, 0, 0.8, 1.1);
+      pot(-PITCH * 1.5 - 0.4, 0, 0.8, 1.05);
+    }
+    const sun = this.sun, up = tall ? FLOOR * 1.5 : 0.8;
+    sun.position.set(-5.4, 6.6 + up, 8.2);
+    sun.target.position.set(0, up, 0);
+    Object.assign(sun.shadow.camera, tall ? { left: -5, right: 5, top: 7, bottom: -7 } : { left: -8, right: 8, top: 5, bottom: -5 });
+    sun.shadow.camera.updateProjectionMatrix();
   }
 
   key() {
@@ -146,11 +170,23 @@ export class Street {
 
   // Keep all three shops in the picture whatever the window's shape.
   frame() {
-    const a = this.camera.aspect;
-    this.eye.fov = 30;
-    const across = 3 * PITCH + 0.35, d = across / (2 * Math.tan((this.eye.fov * Math.PI) / 360) * a);
-    this.home = { at: new T.Vector3(0, 1.75, Math.max(8.2, d)), to: new T.Vector3(0, 1.62, 0), fov: 30 };
+    const a = this.camera.aspect, tall = a < 0.9, slope = 2 * Math.tan((30 * Math.PI) / 360);
+    if (tall !== this.tall) {
+      this.scene.remove(this.walls);
+      this.build(tall);
+    }
+    const d = tall ? Math.max((3 * FLOOR + 3.7) / slope, 3.3 / (slope * a)) : Math.max(8.2, (3 * PITCH + 0.35) / (slope * a));
+    const y = tall ? 1.5 * FLOOR + 0.02 : 1.62;
+    this.home = { at: new T.Vector3(0, y + (tall ? 0 : 0.13), d), to: new T.Vector3(0, y, 0), fov: 30 };
     if (!this.held) this.look(this.home, 0);
+  }
+
+  // One shop, filling most of the picture. `low` leaves room underneath it.
+  close(shop, { aside = 0.35, low = 0 } = {}) {
+    const a = this.camera.aspect, slope = 2 * Math.tan((30 * Math.PI) / 360), p = shop.group.position;
+    const d = Math.max(5.4 + low * 2, (WIDE + (this.tall ? 0.9 : 0.5)) / (slope * a));
+    const x = p.x + (this.tall ? 0 : aside), y = p.y + 1.45 - low;
+    return { at: new T.Vector3(x, y + 0.2, d), to: new T.Vector3(x, y, 0) };
   }
 
   look({ at, to, fov = 30 }, seconds = 1.2) {
@@ -159,10 +195,11 @@ export class Street {
   }
 
   arrive(shop, look) {
-    const c = new Customer(look), x = shop.group.position.x - 0.58;
+    const c = new Customer(look), { x: at, y } = shop.group.position, x = at - 0.58, up = y ? STEP : 0;
     c.shop = shop;
-    c.group.position.set(x - 0.5, 0, 3);
-    c.path = [new T.Vector3(x, 0, 0.74)];
+    c.floor = y + up;
+    c.group.position.set(x - (this.tall ? 1.7 : 0.5), c.floor, this.tall ? 0.9 : 3);
+    c.path = [new T.Vector3(x, c.floor, 0.74)];
     c.fade(0);
     this.scene.add(c.group);
     this.people.add(c);
@@ -172,7 +209,8 @@ export class Street {
   leave(c) {
     c.gone = true;
     c.arms(false);
-    c.path = [new T.Vector3(c.group.position.x - 0.35, 0, 1.5), new T.Vector3(c.group.position.x - 1.5, 0, 2.6)];
+    const { x } = c.group.position, y = c.floor;
+    c.path = this.tall ? [new T.Vector3(x - 0.5, y, 0.95), new T.Vector3(x - 1.8, y, 0.95)] : [new T.Vector3(x - 0.35, y, 1.5), new T.Vector3(x - 1.5, y, 2.6)];
   }
 
   walk(c, dt) {

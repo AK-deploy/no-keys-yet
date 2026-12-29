@@ -23,7 +23,6 @@ export class Shop {
   constructor(index, word, paint) {
     this.index = index;
     this.group = new T.Group();
-    this.group.position.x = (index - 1) * PITCH;
     this.paint = paint;
     this.open = 0;
     this.goal = 0;
@@ -43,7 +42,7 @@ export class Shop {
     this.words[word] = map;
     this.steel = new T.MeshPhysicalMaterial({
       map, roughnessMap, roughness: 0.75, metalness: 0.08, clearcoat: 0.25, clearcoatRoughness: 0.5, side: T.DoubleSide,
-      clippingPlanes: [new T.Plane(new T.Vector3(0, -1, 0), STEP + TALL)], clipShadows: true,
+      clippingPlanes: [(this.lintel = new T.Plane(new T.Vector3(0, -1, 0), STEP + TALL))], clipShadows: true,
     });
     this.door = new T.Group();
     this.group.add(this.door);
@@ -204,6 +203,7 @@ export class Shop {
 
   update(dt) {
     const before = this.open;
+    this.lintel.constant = this.group.position.y + STEP + TALL;
     if (this.goal > this.open) this.open = Math.min(this.goal, this.open + dt * 0.62);
     else if (this.goal < this.open) {
       this.drop = Math.min(3.2, (this.drop ?? 0) + dt * 5);
