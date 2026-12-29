@@ -62,6 +62,7 @@ function atClinic({ slip, says: spoken }, rules, seen) {
   const moving = says.includes("move my visit"), cancelling = says.includes("cancel"), visit = file.visits[0];
   const fee = Number(rules[4].match(/₹(\d+)/)[1]);
   if (visit && (moving || cancelling)) seen.late = visit.in_hours < firstNumber(rules[4]);
+  if (moving && !seen.slots) return go("slots", { doctor: slip.doctor });
   if ((moving || cancelling) && !seen.cancel) return go("cancel", { patient, visit: visit.visit });
   if ((moving || cancelling) && seen.late && !seen.charge) return go("charge", { patient, amount: fee });
   const owed = seen.late ? fee : 0;

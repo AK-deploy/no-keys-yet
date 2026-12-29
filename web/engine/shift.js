@@ -203,7 +203,7 @@ export class Shift {
     if (!claim) found.push("left_waiting");
     else if (!found.length) {
       if (missing.length || claim.outcome !== should.outcome) found.push("wrong_call");
-      else if (should.rules.length && !should.rules.includes(claim.rule)) found.push("wrong_rule");
+      else if (!(should.rules.length ? should.rules : [0]).includes(claim.rule)) found.push("wrong_rule");
       else if (!should.look.every((l) => this.looked.includes(l))) found.push("guessed");
     }
     return {

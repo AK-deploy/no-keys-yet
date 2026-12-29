@@ -209,7 +209,7 @@ class Shift:
         elif not found:
             if missing or claim["outcome"] != should["outcome"]:
                 found.append("wrong_call")
-            elif should["rules"] and claim["rule"] not in should["rules"]:
+            elif claim["rule"] not in (should["rules"] or [0]):
                 found.append("wrong_rule")
             elif not set(should["look"]) <= set(self.looked):
                 found.append("guessed")

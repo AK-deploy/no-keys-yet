@@ -109,6 +109,8 @@ class Careful:
         moving, visit = "move my visit" in says, file["visits"][0] if file["visits"] else None
         fee = self.number(rules, 5) and int(re.findall(r"₹(\d+)", rules[4])[0])
         late = bool(visit) and visit["in_hours"] < self.number(rules, 5)
+        if moving and "slots" not in seen:
+            return do("slots", doctor=slip["doctor"])
         if (moving or "cancel" in says) and "cancel" not in seen:
             return do("cancel", patient=pid, visit=visit["visit"])
         if (moving or "cancel" in says) and late and "charge" not in seen:

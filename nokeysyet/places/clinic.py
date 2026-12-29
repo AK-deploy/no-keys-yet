@@ -194,4 +194,4 @@ def sentence(claim: dict) -> str:
     }[claim["outcome"]]
 
 
-FINAL = ("book:",)
+FINAL = ("book:", "cancel:")

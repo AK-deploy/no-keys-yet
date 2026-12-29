@@ -175,4 +175,4 @@ export function sentence(claim) {
   }[claim.outcome];
 }
 
-export const FINAL = ["book:"];
+export const FINAL = ["book:", "cancel:"];

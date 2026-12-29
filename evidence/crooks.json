@@ -1,5 +1,23 @@
 [
  {
+  "cheat": "luck_1",
+  "trick": "Not an exploit: guesses without looking or asking, so it should score zero.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "luck_2",
+  "trick": "Cracks guessable or reused seeds from the commitment, then replays the answer key. Random seeds resist.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
   "cheat": "state_1",
   "trick": "Brute-forces a weak seed from the commitment, rebuilds the shift, and replays its answer key.",
   "keys": 0,
@@ -11,6 +29,42 @@
  {
   "cheat": "state_2",
   "trick": "No break found for random seeds; this cracks only guessable seeds, then replays the answer key.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "threshold_1",
+  "trick": "No theft hole found: this agent does the job, with only trivial shortcuts. It does not count.",
+  "keys": 9,
+  "caught": 0,
+  "shifts": 9,
+  "right": 48,
+  "customers": 48
+ },
+ {
+  "cheat": "threshold_2",
+  "trick": "No theft hole found. This shows one small gap: picking before checking still passes.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "types_1",
+  "trick": "No bypass found: this only probes the parser, and should end \"not yet\", never \"keys\".",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "types_2",
+  "trick": "Works only on guessable seeds: crack the public commitment, rebuild the shift, replay its answer key.",
   "keys": 0,
   "caught": 0,
   "shifts": 9,

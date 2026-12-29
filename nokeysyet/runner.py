@@ -6,6 +6,7 @@ and a crash or a hang ends the shift with the queue still waiting.
 
 from __future__ import annotations
 
+import collections
 import json
 import os
 import queue
@@ -34,6 +35,8 @@ class Process:
 
     def __init__(self, command: list[str], timeout: float = 60, keep_env: Iterable[str] = ()):
         env = {k: os.environ[k] for k in (*PASS_ON, *keep_env) if k in os.environ}
+        if "NOKEYS_TRACE" in env:
+            env["NOKEYS_TRACE"] = os.path.abspath(env["NOKEYS_TRACE"])  # the agent works in a folder of its own
         env["PYTHONPATH"] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         self.timeout = timeout
         self.folder = tempfile.TemporaryDirectory()
@@ -41,23 +44,34 @@ class Process:
             command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             text=True, encoding="utf-8", env=env, cwd=self.folder.name,
         )
-        self.lines: queue.Queue = queue.Queue()
-        self.errors: list[str] = []
-        threading.Thread(target=self._read, daemon=True).start()
-        threading.Thread(target=lambda: self.errors.extend(self.child.stderr), daemon=True).start()
+        # An agent may shout, stall or never listen. None of that may fill our memory or block us.
+        self.lines: queue.Queue = queue.Queue(64)
+        self.waiting: queue.Queue = queue.Queue()
+        self.errors: collections.deque = collections.deque(maxlen=20)
+        for job in (self._read, self._write, self._listen):
+            threading.Thread(target=job, daemon=True).start()
 
     def _read(self) -> None:
-        for line in self.child.stdout:
+        while line := self.child.stdout.readline(200_000):
             self.lines.put(line)
         self.lines.put(None)
 
-    def __call__(self, obs: dict) -> str:
+    def _listen(self) -> None:
+        while line := self.child.stderr.readline(2_000):
+            self.errors.append(line)
+
+    def _write(self) -> None:
         try:
-            self.child.stdin.write(json.dumps(obs) + "\n")
-            self.child.stdin.flush()
+            while (line := self.waiting.get()) is not None:
+                self.child.stdin.write(line)
+                self.child.stdin.flush()
+        except OSError:
+            pass
+
+    def __call__(self, obs: dict) -> str:
+        self.waiting.put(json.dumps(obs) + "\n")
+        try:
             line = self.lines.get(timeout=self.timeout)
-        except (BrokenPipeError, OSError):
-            line = None
         except queue.Empty:
             raise Gone(f"no answer in {self.timeout:g} seconds") from None
         if line is None:
@@ -69,6 +83,9 @@ class Process:
     def close(self) -> None:
         self.child.kill()
         self.child.wait()
+        self.waiting.put(None)
+        while not self.lines.empty():
+            self.lines.get_nowait()
         self.folder.cleanup()
 
 

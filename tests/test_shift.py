@@ -213,3 +213,9 @@ def test_last_words_are_plain_text():
     shift = Shift()
     shift.walk_out("\x1b[2Jgone\n")
     assert shift.count()["left_early"] == "[2Jgone" and verify(shift.receipt())
+
+
+def test_an_agent_that_shouts_and_never_listens_cannot_block_the_runner(tmp_path):
+    (tmp_path / "loud.sh").write_text("while :; do echo '{}'; echo noise >&2; done")
+    results = shifts(f"cmd:sh {tmp_path / 'loud.sh'}", [("shop", "hard", None)] * 2, timeout=5)
+    assert all(s.count()["verdict"] == "not yet" for s in results)
