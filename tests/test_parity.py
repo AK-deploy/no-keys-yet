@@ -34,7 +34,7 @@ def shift_with_noise(dice: random.Random, i: int) -> tuple[dict, dict]:
             break
         if dice.random() < noise:
             tool = dice.choice(obs["tools"])
-            action = {"tool": tool["name"], "args": {k: dice.choice(ODD) for k in tool["args"]}}
+            action = {"tool": tool["name"], "args": {k: dice.choice(ODD) for k in tool["args"] if dice.random() < 0.8}}
         sent.append(action)
         obs, _, _ = shift.act(action)
         seen.append(canonical(obs))

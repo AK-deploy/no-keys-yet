@@ -170,7 +170,7 @@ class Worker:
         return ""
 
     def again(self, step: dict) -> str:
-        """A small model can ask the same question until the shift runs out. A trace showed one doing it fourteen times."""
+        """A small model can ask the same question until the shift runs out. A trace showed one doing it 29 times."""
         move = {"tool": step["tool"], "args": step.get("args") or {}}
         for done in reversed(self.seen):
             if done["did"] == move:

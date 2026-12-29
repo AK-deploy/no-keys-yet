@@ -149,6 +149,8 @@ class Shift:
             self.result = self._tell(person, args)
         elif spec := next((t for t in self.place.TOOLS if t["name"] == tool), None):
             self.result, effects = self.place.use(person, tool, args, self.done)
+            if "error" in self.result and any(k not in args for k in spec["args"]):
+                self.result = {"error": f"{tool} needs: {', '.join(spec['args'])}."}  # "no such patient" would be untrue
             if not effects and "error" not in self.result and not self._too_late():
                 self.looked.append(f"{tool}:{str(args.get(next(iter(spec['args'])))).lower()}")
             self.done += effects

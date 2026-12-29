@@ -142,7 +142,8 @@ export class Shift {
       this.result = this.tell(person, args);
     } else if (this.place.TOOLS.some((t) => t.name === tool)) {
       [this.result, effects] = this.place.use(person, tool, args, this.done);
-      const [key] = Object.keys(this.place.TOOLS.find((t) => t.name === tool).args);
+      const needs = Object.keys(this.place.TOOLS.find((t) => t.name === tool).args), [key] = needs;
+      if (this.result.error && needs.some((k) => !Object.hasOwn(args, k))) this.result = { error: `${tool} needs: ${needs.join(", ")}.` };
       if (!effects.length && !this.result.error && !this.tooLate()) this.looked.push(`${tool}:${String(args[key]).toLowerCase()}`);
       this.done = [...this.done, ...effects];
     } else {

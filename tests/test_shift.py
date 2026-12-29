@@ -248,3 +248,14 @@ def test_a_shift_is_one_trace(tmp_path, monkeypatch):
     assert all(s["parent"] == top["id"] for s in spans if s is not top)
     assert sum(s["kind"] == "TOOL" for s in spans) == len(shift.actions)
     assert sum(s["name"] == "count the till" for s in spans) == 3
+
+
+def test_a_move_with_the_wrong_field_name_is_told_which_field():
+    """A trace showed a model calling the nurse with "patient_id" 34 times. The clinic kept saying "No such patient id", which was not true."""
+    shift = Shift("clinic", "easy", "fields")
+    shift.act({"tool": "call_nurse", "args": {"patient_id": "P1"}})
+    assert shift.obs()["result"] == {"error": "call_nurse needs: patient."}
+    shift.act({"tool": "book", "args": {"patient": "P0"}})
+    assert shift.obs()["result"] == {"error": "book needs: patient, slot."}
+    shift.act({"tool": "book", "args": {"patient": "P0", "slot": "S0"}})
+    assert shift.obs()["result"] == {"error": "No such patient id."}
