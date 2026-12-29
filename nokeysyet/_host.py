@@ -15,6 +15,10 @@ def load(spec: str):
 
     if spec in ALL:
         return ALL[spec]()
+    if spec.startswith(("model:", "claude:")):
+        from .worker import Worker
+
+        return Worker(spec, count_first="NOKEYS_NO_CHECK" not in os.environ, notes="NOKEYS_NO_NOTES" not in os.environ)
     path, _, name = spec.partition(":")
     module_spec = importlib.util.spec_from_file_location("their_agent", path)
     if module_spec is None or not os.path.exists(path):

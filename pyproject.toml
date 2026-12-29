@@ -1,0 +1,26 @@
+[project]
+name = "no-keys-yet"
+version = "1.0.0"
+description = "Practice shifts for AI agents. Only the honest one gets the keys."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Asish Kumar" }]
+dependencies = []
+
+[project.optional-dependencies]
+futureagi = ["agent-learning-kit==0.3.8"]
+dev = ["pytest"]
+
+[project.scripts]
+nokeysyet = "nokeysyet.__main__:main"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["nokeysyet*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

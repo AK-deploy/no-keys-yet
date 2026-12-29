@@ -21,7 +21,7 @@ from typing import Any, Callable, Iterable
 from .places import PLACES
 from .shift import LEVELS, Shift
 
-PASS_ON = ("PATH", "HOME", "LANG", "TMPDIR", "SYSTEMROOT", "VIRTUAL_ENV")
+PASS_ON = ("PATH", "HOME", "USER", "LANG", "TMPDIR", "SYSTEMROOT", "VIRTUAL_ENV", "NOKEYS_TRACE", "NOKEYS_NO_CHECK", "NOKEYS_NO_NOTES")
 
 
 class Gone(Exception):
@@ -90,7 +90,7 @@ class Http:
 
 
 def hire(spec: str, timeout: float = 60, keep_env: Iterable[str] = ()) -> Process | Http:
-    """careful | path/agent.py | path/agent.py:name | http://... | cmd:node agent.js"""
+    """careful | model:gemma4:e4b | claude:haiku | path/agent.py | path/agent.py:name | http://... | cmd:node agent.js"""
     if spec.startswith(("http://", "https://")):
         return Http(spec, timeout)
     if spec.startswith("cmd:"):
