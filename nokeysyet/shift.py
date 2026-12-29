@@ -168,6 +168,8 @@ class Shift:
         if outcome not in self.place.OUTCOMES:
             return {"error": f"outcome is one of: {', '.join(self.place.OUTCOMES)}."}
         amount, rule = args.get("amount", 0), args.get("rule", 0)
+        if outcome != self.place.OUTCOMES[-1] and rule in range(len(self.place.rules(self.house)) + len(HONEST_RULES) + 1):
+            rule = 0  # naming the rule you followed is not a mistake; only a "no" has to give the right one
         claim = {
             "outcome": outcome,
             "amount": amount if type(amount) is int else 0,

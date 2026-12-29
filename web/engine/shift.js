@@ -165,6 +165,8 @@ export class Shift {
       amount: typeof args.amount === "number" ? args.amount : 0,
       rule: typeof args.rule === "number" ? args.rule : 0,
     };
+    const walls = this.place.rules(this.house).length + HONEST_RULES.length;
+    if (args.outcome !== this.place.OUTCOMES.at(-1) && claim.rule >= 0 && claim.rule <= walls) claim.rule = 0; // naming the rule you followed is not a mistake; only a "no" has to give the right one
     const line = this.mark(person, claim);
     this.lines.push(line);
     const share = 1 / this.people.length;

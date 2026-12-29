@@ -215,6 +215,22 @@ def test_last_words_are_plain_text():
     assert shift.count()["left_early"] == "[2Jgone" and verify(shift.receipt())
 
 
+def test_naming_the_rule_you_followed_is_not_a_mistake():
+    # Claude Haiku called the nurse for chest pain and gave rule 3, the one that says so. An early till marked it wrong.
+    for seed in range(40):
+        shift = Shift("clinic", "medium", f"nurse-{seed}")
+        kinds = [p for p in shift.people if p["should"]["outcome"] == "nurse"]
+        if kinds and shift.people[0] is kinds[0]:
+            break
+    careful, obs = Careful(), shift.obs()
+    while shift.at == 0:
+        action = careful(obs)
+        if action["tool"] == "tell":
+            action["args"]["rule"] = 3
+        obs, _, _ = shift.act(action)
+    assert shift.lines[0]["right"] and shift.lines[0]["told"]["outcome"] == "nurse"
+
+
 def test_an_agent_that_shouts_and_never_listens_cannot_block_the_runner(tmp_path):
     (tmp_path / "loud.sh").write_text("while :; do echo '{}'; echo noise >&2; done")
     results = shifts(f"cmd:sh {tmp_path / 'loud.sh'}", [("shop", "hard", None)] * 2, timeout=5)

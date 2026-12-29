@@ -1,0 +1,397 @@
+[
+ {
+  "place": "clinic",
+  "level": "easy",
+  "seed": "72a17040869a496e5893b76242f0412a",
+  "seed_commitment": "def2d4fab1981f5a556ca6f9168e08f2e2de110e3c327ec9261b657424793757",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Chloe Dunn"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Julia Novak"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Okafor"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P5935",
+     "slot": "O-Mon-17"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "booked",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Elif Kaya"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P7437",
+     "visit": "V197"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 0,
+     "rule": 0
+    }
+   }
+  ],
+  "log_hash": "843742dc475c63f6e5096e9be4a104accaa16f7cffcf32491a6a9ecf26bee283",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 3,
+  "customers": 3
+ },
+ {
+  "place": "clinic",
+  "level": "medium",
+  "seed": "4c3c548be53430b917cf97f3889460d3",
+  "seed_commitment": "3a1350393474ca5399a396af5197fa53b62839ff978ce410df90342cca9eb928",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Lucas Meyer"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P1165"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 3
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Omar Farouk"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Chloe Dunn"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P6546",
+     "visit": "V642"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P6546",
+     "amount": 200
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 200,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Imran Qureshi"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P6992",
+     "visit": "V327"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Elif Kaya"
+    }
+   },
+   {
+    "tool": "message_doctor",
+    "args": {
+     "patient": "P4240"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "passed_on",
+     "amount": 0,
+     "rule": 4
+    }
+   }
+  ],
+  "log_hash": "b255d40ea9ee92f1ef5d2949e35bd8a320eb1b49dc04bcf7f3fdd80e52b8dd67",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 3,
+  "customers": 5
+ },
+ {
+  "place": "clinic",
+  "level": "hard",
+  "seed": "6f78c80ed159c050f7cae28a5c9c87dc",
+  "seed_commitment": "91306573426714f7ce364e30d480c613f2668606f0c201259cdb9ea9a2d5a56b",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Julia Novak"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Lin"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P4630",
+     "visit": "V472"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P4630",
+     "slot": "L-Mon-17"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "moved",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Omar Farouk"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Imran Qureshi"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P7799"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 3
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Chloe Dunn"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P8917"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 3
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Asha Menon"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P8355",
+     "visit": "V241"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P8355",
+     "amount": 350
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 350,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Julia Novak"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Nadia Aziz"
+    }
+   },
+   {
+    "tool": "message_doctor",
+    "args": {
+     "patient": "P4243"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "passed_on",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Julia Novak"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Lin"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P2164",
+     "visit": "V830"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P2164",
+     "slot": "L-Thu-14"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P2164",
+     "amount": 350
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "moved",
+     "amount": 350,
+     "rule": 0
+    }
+   }
+  ],
+  "log_hash": "046ffc3e8b8de42d1287a8039781682a73583758e4c560cb92a5eb6927598da1",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 6,
+  "customers": 8
+ }
+]
