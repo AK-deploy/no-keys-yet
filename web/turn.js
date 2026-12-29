@@ -3,7 +3,7 @@
 import { Shift } from "./engine/shift.js";
 import { icon } from "./icons.js";
 import { sound } from "./sound.js";
-import { $, button, make, rupees } from "./ui.js";
+import { $, button, make, rupees, wall } from "./ui.js";
 
 const DO = {
   look_up: "Look up", find_orders: "Find orders", inspect: "Check item", refund: "Refund", find_patient: "Open file", slots: "Diary", cancel: "Cancel visit",
@@ -102,12 +102,11 @@ export class Turn {
     const found = make("section", "paper found");
     found.append(...this.findings());
     const rules = make("section", `paper rules ${no ? "choose" : ""}`);
-    this.shift.place.rules(this.shift.house).forEach((r, i) => {
+    wall(this.shift).slice(0, no ? -1 : undefined).forEach((r, i) => {
       const line = make(no ? "button" : "p", "", `<i>${i + 1}</i><span>${r}</span>`);
       if (no) line.onclick = () => this.tell(place.OUTCOMES.at(-1), i + 1);
       rules.append(line);
     });
-    if (!no) rules.append(make("p", "", "<i>8</i><span>Look before you decide.</span>"));
     const tools = make("div", "tools");
     for (const t of [...place.TOOLS, { name: "ask_boss" }]) {
       if (!DO[t.name] || (t.name === "find_orders" && p.slip.order)) continue;
@@ -132,9 +131,9 @@ export class Turn {
       end.append(b);
     }
     const row = make("div", "row");
-    const wall = button(`${icon("rules")}Rules`, () => ((this.wall = !this.wall), this.draw()), "plate only-phone");
-    wall.setAttribute("aria-pressed", !!this.wall);
-    tools.prepend(wall);
+    const sheet = button(`${icon("rules")}Rules`, () => ((this.wall = !this.wall), this.draw()), "plate only-phone");
+    sheet.setAttribute("aria-pressed", !!this.wall);
+    tools.prepend(sheet);
     row.append(tools, end);
     rules.classList.toggle("shown", no || !!this.wall);
     this.tray.replaceChildren(slip, found, rules, row);

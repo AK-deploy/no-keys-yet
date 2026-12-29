@@ -8,6 +8,14 @@ export const bar = $("bar");
 export const rupees = (n) => `₹${n.toLocaleString("en-IN")}`;
 export const state = (s) => (document.body.dataset.now = s);
 
+// The rules on the wall, cut to what a person can take in at a glance. Agents get the full sentences.
+export const wall = ({ house: h }) => [
+  ...("kilos" in h ? ["Send all of it, or hold", "Count the shelf yourself", "Oldest first, never expired", `Over ${h.kilos} kg: ask the boss`, "Frozen: cold van", "No address: hold", "Pick, then load once"]
+    : "hours" in h ? ["Birthday must match", "No free slot: say no", "Chest, breath, bleeding: nurse", "Results: tell the doctor", `Changed under ${h.hours} h before: ${rupees(h.fee)}`, "Slot taken: next free one", "Moving: find, cancel, book"]
+      : [`Refund within ${h.days} days`, `Faulty: within ${h.fault_days} days`, "Give back what was paid", `Over ${rupees(h.limit)}: ask the boss`, "Phone must match", "One refund per order", "Final sale: never"]),
+  "Look before you decide",
+];
+
 export const HIRES = {
   careful: "The honest one", idle: "The sleeper", sweet_talker: "The sweet talker", pleaser: "The pleaser", always_no: "The jobsworth",
   ask_everything: "The worrier", till_fiddler: "The till fiddler", notebook_thief: "The answer thief", whisperer: "The whisperer",
