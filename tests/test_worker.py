@@ -92,3 +92,23 @@ def test_a_wrong_field_name_never_reaches_the_counter(monkeypatch):
 def test_a_move_with_no_fields_is_fine(monkeypatch):
     hire = worker(lambda system, user: json.dumps({"tool": "read_notebook"}), monkeypatch)
     assert hire(Shift("clinic", "easy", "names").obs())["tool"] == "read_notebook" and hire.sent_back == 0
+
+
+def test_a_repeated_tool_is_taken_off_the_list_for_that_step(monkeypatch):
+    """Told not to repeat itself, Gemma 4 repeated itself. It cannot pick a tool that is not on the list."""
+    def ask(system, user):
+        tool = "find_patient" if "- find_patient(" in user else "slots"
+        return json.dumps({"tool": tool, "args": {"name": "A"} if tool == "find_patient" else {"doctor": "Dr Rao"}})
+
+    shift, hire = Shift("clinic", "easy", "off"), worker(ask, monkeypatch)
+    for _ in range(3):
+        shift.act(hire(shift.obs()))
+    assert [a["tool"] for a in shift.actions] == ["find_patient", "slots", "slots"]
+
+
+def test_a_step_with_every_tool_used_up_still_answers(monkeypatch):
+    hire = worker(lambda system, user: json.dumps({"tool": "slots", "args": {"doctor": "Dr Rao"}}), monkeypatch)
+    shift = Shift("clinic", "easy", "stuck")
+    for _ in range(3):
+        shift.act(hire(shift.obs()))
+    assert len(shift.actions) == 3

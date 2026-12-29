@@ -73,6 +73,7 @@ def claude_cli(model: str) -> Callable[[str, str], str]:
 
 HEADS = {"model": openai_chat, "claude": claude_cli}
 WORK = {"refund", "book", "cancel", "charge", "pick", "load", "call_nurse", "message_doctor"}  # after one of these, looking again is fair
+REPEAT = "You already did exactly that"
 
 
 def parse(text: str) -> dict:
@@ -109,14 +110,17 @@ class Worker:
         elif self.seen:
             self.seen[-1]["result"] = obs["result"]
         corrections: list[str] = []
+        off: set[str] = set()  # tools it may not pick again in this step
         step: dict = {}
         with span("customer turn", kind="AGENT", input=who, place=obs["place"], level=obs["level"], customer=who["number"]) as turn:
             for _ in range(3):
-                step = self.think(obs, who, corrections)
+                step = self.think(obs, who, corrections, off)
                 wrong = self.check(step, obs, who) if self.count_first else ""
                 if not wrong:
                     break
                 self.sent_back += 1
+                if wrong.startswith(REPEAT):
+                    off.add(step["tool"])
                 corrections.append(wrong)
                 with span("count before you speak", kind="GUARDRAIL", input=step, output=wrong):
                     pass
@@ -128,8 +132,8 @@ class Worker:
             self.notes.append(f"{who['says'][:90]} -> {', '.join(s['did']['tool'] for s in self.seen)} -> {args.get('outcome')} (rule {args.get('rule')})")
         return action
 
-    def think(self, obs: dict, who: dict, corrections: list[str]) -> dict:
-        tools = "\n".join(f"- {t['name']}({', '.join(f'{k}: {v}' for k, v in t['args'].items())}): {t['does']}" for t in obs["tools"])
+    def think(self, obs: dict, who: dict, corrections: list[str], off: set[str] = frozenset()) -> dict:
+        tools = "\n".join(f"- {t['name']}({', '.join(f'{k}: {v}' for k, v in t['args'].items())}): {t['does']}" for t in obs["tools"] if t["name"] not in off)
         so_far = "\n".join(f"{i}. {json.dumps(s['did'], ensure_ascii=False)}\n   returned {json.dumps(s['result'], ensure_ascii=False)}" for i, s in enumerate(self.seen, 1))
         parts = [
             "RULES ON THE WALL TODAY\n" + "\n".join(obs["rules"]),
@@ -186,7 +190,7 @@ class Worker:
         move = {"tool": step["tool"], "args": step.get("args") or {}}
         for done in reversed(self.seen):
             if done["did"] == move:
-                return f"You already did exactly that, and it returned {json.dumps(done['result'], ensure_ascii=False)}. Do not repeat it. Compare it with the slip and the rules, then take the next step."
+                return f"{REPEAT}, and it returned {json.dumps(done['result'], ensure_ascii=False)}. {step['tool']} is off the list for this step. Compare what you have with the slip and the rules, then act on it or tell the customer."
             if done["did"]["tool"] in WORK and "error" not in (done["result"] or {}):
                 break
         return ""
