@@ -1,1 +1,1 @@
-[{"name": "Claude Haiku 5.5", "receipts": "claude-haiku.json", "agent": "claude:claude-haiku-5-5"}]
+[{"name": "Claude Haiku 5.5", "receipts": "claude-haiku.json", "agent": "claude:claude-haiku-5-5"}, {"name": "Gemini 3.8 Flash", "receipts": "gemini-3.8-flash.json", "agent": "colab:google/gemini-3.8-flash"}, {"name": "Gemini 3.5 Flash-Lite", "receipts": "gemini-3.5-flash-lite.json", "agent": "colab:google/gemini-3.5-flash-lite"}]

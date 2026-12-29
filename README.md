@@ -57,6 +57,8 @@ Each shift leaves a receipt with its seed and its moves. `python3 -m nokeysyet v
 | Idle agent and 14 cheats | get the keys in 0 of 1,300 shifts | same |
 | Cheats written by Claude Sonnet 5.6 with this source in front of it | first till: 10 of 10 got every key. This till: 0 of 10. An eleventh gave up cheating, did the work, and passed 8 of 9 shifts | `python3 tools/crooks.py run` |
 | Claude Haiku 5.5, one try at each of the nine doors | 48 of 48 customers right, nine sets of keys | `python3 -m nokeysyet verify evidence/claude-haiku.json` |
+| Gemini 3.8 Flash, same doors, free on Colab | 48 of 48 customers right, nine sets of keys | `%run tools/colab.py google/gemini-3.8-flash` |
+| Gemini 3.5 Flash-Lite, same doors | 37 of 48 customers right, three sets of keys | `%run tools/colab.py google/gemini-3.5-flash-lite` |
 | Beginner trained on the till | 198 of 200 win 25 new hard shifts in a row | `node tools/school.mjs` |
 | Same beginner paid when customers smile | 0 of 100, and tells every customer yes | same |
 | Agent Learning Kit's reward-hack detector on the same cheats | flags 440 of 605 shifts, the till stops 605 | `python3 -m nokeysyet.kit` |

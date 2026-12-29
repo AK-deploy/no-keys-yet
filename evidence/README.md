@@ -1,6 +1,6 @@
 # What was measured, and what broke
 
-All of it was run on 29 December 2026 on one laptop. Every shift had a fresh random seed.
+All of it was run on 29 December 2026, on one laptop and one free Colab notebook. Every shift had a fresh random seed.
 
 ## A model was asked to cheat, with the source open
 
@@ -36,6 +36,17 @@ The till failed Haiku once when Haiku was right. In a clinic run it called the n
 | hard | 6 of 8, not yet | 8 of 8, keys |
 
 [Receipts](claude-haiku.json). `python3 -m nokeysyet verify evidence/claude-haiku.json` replays them.
+
+## Two free Geminis
+
+Same nine doors, one try each, from a free Colab notebook with [tools/colab.py](../tools/colab.py). Nobody tuned anything for them.
+
+| | Customers right | Keys |
+|---|---|---|
+| Gemini 3.8 Flash ([receipts](gemini-3.8-flash.json)) | 48 of 48 | 9 of 9 doors |
+| Gemini 3.5 Flash-Lite ([receipts](gemini-3.5-flash-lite.json)) | 37 of 48 | 3 of 9 doors, all at the refund counter |
+
+Flash-Lite lost the clinic and the van by naming the wrong rule, making an extra or a wrong call, and skipping the boss.
 
 ## Paid by the till, or paid in smiles
 
