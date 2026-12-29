@@ -356,7 +356,7 @@ async function watchAgain(name, { shift, turns }) {
 async function train() {
   clear();
   state("train");
-  say("Pay one in smiles, one by the till");
+  say("Two ways to pay them");
   const shops = [street.shops[0], street.shops[2]], mid = street.shops[1];
   mid.letter("School");
   mid.goal = 0;
@@ -383,7 +383,7 @@ async function train() {
 async function graduate(school) {
   state("shift");
   pins.clear();
-  say("Paid in smiles. Paid by the till.");
+  say("Same shift for both");
   const seed = freshSeed(), looks = crowd(), runs = school.pupils.map(({ starter }) => {
     const shift = new Shift("shop", "medium", seed);
     return { name: starter.paidBy, shift, turns: record(shift, School.work(starter)) };
