@@ -93,7 +93,10 @@ class Long extends Street {
 
 // ---------------------------------------------------------------- the set
 
+const mark = (m) => location.search.includes("debug") && console.warn("mark", m, Math.round(performance.now()), "lost:", document.getElementById("c").getContext("webgl2")?.isContextLost());
+document.getElementById("c").addEventListener("webglcontextlost", (e) => console.warn("LOST", Math.round(performance.now()), e.statusMessage));
 const street = new Long(document.getElementById("c"));
+mark("street");
 const { scene, camera, renderer, sun } = street;
 scene.environmentIntensity = 0.3;
 sun.shadow.mapSize.set(2048, 2048);
@@ -130,6 +133,7 @@ const crooks = Array.from({ length: 10 }, (_, i) => more("Not yet", ["red", "gol
 const school = more("School", "gold", "School");
 shops.forEach((s, i) => s.group.position.set(X(i), 0, 0));
 street.raise();
+mark("raised");
 for (const s of [visit, school, ...crooks]) s.stock.visible = s === visit || s === school ? false : true;
 for (const s of crooks) s.stock.clear();
 
@@ -596,6 +600,7 @@ cues.sort((a, b) => a.t - b.t);
 // ---------------------------------------------------------------- drawing
 
 const lens = new Lens({ renderer, scene, camera, width: W, height: H, exposure: 0.92 });
+mark("lens");
 const OPEN = 0.5 / FPS, TICKS = 8;
 
 function light() {
@@ -628,6 +633,7 @@ async function shoot(n, renders) {
     renderer.render(glass, camera);
     renderer.render(top, flat);
   }
+  if (renders) mark(`frame ${n}`);
   step(1 / FPS - OPEN);
 }
 

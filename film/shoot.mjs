@@ -32,7 +32,7 @@ const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 page.on("pageerror", (e) => console.log("!", e.message, e.stack?.split("\n")[1]));
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && !m.text().includes("404") && console.log("!", m.text().slice(0, 400)));
 const t0 = Date.now();
-await page.goto(`http://localhost:${port}/film/index.html`);
+await page.goto(`http://localhost:${port}/film/index.html${process.env.DEBUGFILM ? "?debug" : ""}`);
 await page.waitForFunction("window.filmReady", null, { timeout: 240_000 });
 console.log(`set built in ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 const draw = (n) => page.evaluate(async ([n, N]) => { const b = await film.draw(n, N); await fetch("/", { method: "POST", body: b }); }, [n, N]);
