@@ -16,9 +16,9 @@ one() {
   done
   whole $1 || { echo "== $1 CUT OFF"; exit 1; }
   echo "== $1"; cat ~/$1.txt; }
-one same-new $NEW observe; one same-old $OLD observe; one fresh-new $NEW fresh; one fresh-old $OLD fresh
-sleep 20; cd ~/code-same-new || cd /workspaces/no-keys-yet; . ~/.fagi.env
-for r in same-old same-new fresh-old fresh-new; do
+one same-old $OLD observe; one same-final $NEW observe; one unseen-final $NEW unseen; one unseen-old $OLD unseen
+sleep 20; cd ~/code-same-final || exit 1; . ~/.fagi.env
+for r in same-old same-final unseen-old unseen-final; do
   [ -f ~/out/scores-$r.json ] || python3 tools/evals.py $r $(cat ~/$r.start) $(cat ~/$r.end) ~/out/scores-$r.json | tee -a ~/out/scores.txt
   python3 -m nokeysyet verify ~/$r.json | tail -1
   cp ~/$r.json ~/$r.txt ~/$r.start ~/$r.end ~/out/
