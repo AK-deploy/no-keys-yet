@@ -134,8 +134,8 @@ class Worker:
                 with span("count before you speak", kind="GUARDRAIL", input=step, output=wrong):
                     pass
             else:
-                if step.get("tool") == "tell":
-                    step = self.plainly(step, obs)  # three times sent back: it does not get to say it
+                if step["tool"] == "tell" or wrong.startswith(REPEAT):
+                    step = self.plainly(step, obs)  # three times sent back: it does not get to say it, or to do it twice
             action = {"tool": step.get("tool", ""), "args": step.get("args") or {}}
             turn(action)
         self.seen.append({"did": action, "result": None})

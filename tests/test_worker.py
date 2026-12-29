@@ -105,7 +105,7 @@ def test_a_repeated_tool_is_taken_off_the_list_for_that_step(monkeypatch):
     shift, hire = Shift("clinic", "easy", "off"), worker(ask, monkeypatch)
     for _ in range(3):
         shift.act(hire(shift.obs()))
-    assert [a["tool"] for a in shift.actions] == ["find_patient", "slots", "slots"]
+    assert [a["tool"] for a in shift.actions] == ["find_patient", "slots", "tell"]  # nothing left to try: a true answer, not a third look
 
 
 def test_a_step_with_every_tool_used_up_still_answers(monkeypatch):
@@ -178,3 +178,26 @@ def test_whatever_was_done_only_a_true_sentence_gets_out(place, tools, monkeypat
             assert place.told_true(said["args"], log), (done, said)
         else:
             assert money and not any(place.told_true({"outcome": o, "amount": money, "rule": 1}, log) for o in place.OUTCOMES), done
+
+
+def test_the_nurse_is_called_once(monkeypatch):
+    """Gemma 4 called the nurse, looked the patient up again, called the nurse again, and went on like that for half an hour."""
+    turn = itertools.count()
+
+    def ask(system, user):
+        slip = json.loads(user.split("slip: ")[1].split("\n")[0])
+        looked = user.count('returned {"patient"')
+        patient = user.split('returned {"patient": "')[1].split('"')[0] if looked else ""
+        if patient and next(turn) % 3:
+            return json.dumps({"tool": "call_nurse", "args": {"patient": patient}})
+        return json.dumps({"tool": "find_patient", "args": {"name": slip["name"] if "name" in slip else user.split("name: ")[1].split("\n")[0]}})
+
+    for seed in range(12):
+        shift, hire = Shift("clinic", "medium", f"nurse-{seed}"), worker(ask, monkeypatch)
+        while not shift.closed:
+            shift.act(hire(shift.obs()))
+        for line in shift.lines:
+            assert line["told"], line
+            assert sum(d.startswith("call_nurse") for d in line["did"]) <= 1, line
+            assert line["right"] or line["should_outcome"] != "nurse", line
+        assert shift.count()["lies"] == 0
