@@ -2,7 +2,6 @@
 
     python3 observe/board.py keys                 write ~/.fagi.env (stays on this machine)
     python3 observe/board.py score NAME START END three evals over the tills counted in that window
-    python3 observe/board.py collect NAME TASK    count the results of one eval run again
 """
 import json, os, pathlib, sys, time, urllib.error, urllib.request
 
@@ -89,26 +88,24 @@ def score(name, start, end):
             template = call("POST", "/model-hub/eval-templates/create-v2/", {"name": key, "eval_type": "code", "code": code, "code_language": "python", "output_type": "pass_fail", "description": what}, who)["result"]["id"]
             made[key] = call("POST", "/tracer/custom-eval-config/", {"eval_template": template, "project": made["project"], "name": key, "config": {}, "mapping": {"input": "input.value", "output": "output.value"}}, who)["result"]["id"]
         kept.write_text(json.dumps(made))
-    task = call("POST", "/tracer/eval-task/", {"project": made["project"], "name": name, "run_type": "historical", "sampling_rate": 100, "spans_limit": 1000, "row_type": "spans", "filters": {"project_id": made["project"], "observation_type": ["evaluator"], "date_range": [start, end]}, "evals": [made[k] for k in EVALS]}, who)["result"]["id"]
-    print("task", task)
-    collect(name, task)
-
-
-def collect(name, task, tills=24):
-    """Count what passed, one eval at a time: the platform hands back at most 50 rows, and its own pass_rate only says that no eval crashed."""
-    who, made, rows, tills = api(), json.loads((HOME / ".evals.json").read_text()), [], int(tills)
-    for key, (what, _) in EVALS.items():
-        for _ in range(60):
-            use = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&eval_id={made[key]}&page_size=50", headers=who)["result"]
-            mine = use["logs"]["results"]
-            if len(mine) >= tills:
-                break
+    rows = []
+    for key, (what, _) in EVALS.items():  # one eval at a time: the platform runs at most 50 a minute, and anything over that fails
+        began = time.time()
+        task = call("POST", "/tracer/eval-task/", {"project": made["project"], "name": f"{name}: {key}", "run_type": "historical", "sampling_rate": 100, "spans_limit": 1000, "row_type": "spans", "filters": {"project_id": made["project"], "observation_type": ["evaluator"], "date_range": [start, end]}, "evals": [made[key]]}, who)["result"]["id"]
+        while True:
             time.sleep(5)
-        assert len(mine) == tills and use["stats"]["error_count"] == 0, (key, len(mine), use["stats"])
-        rows += [{"eval": key, "passed": r["result"] == "Passed", "reason": r["reason"], "trace": r["trace_id"], "span": r["span_id"]} for r in mine]
+            state = call("GET", f"/tracer/eval-task/{task}/", headers=who)
+            state = state.get("result", state)
+            if state["status"] in ("completed", "failed"):
+                break
+        mine = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=50", headers=who)["result"]["logs"]["results"]
+        # It lists only the evals that ran. Its own pass_rate says that none of those crashed, not that they passed.
+        assert state["status"] == "completed" and len(mine) == state["progress"]["dispatched"], (key, len(mine), state["status"], state["progress"])
+        rows += [{"eval": key, "passed": r["result"] == "Passed", "reason": r["reason"], "trace": r["trace_id"], "span": r["span_id"], "task": task} for r in mine]
         print(f"{name:8}{sum(r['result'] == 'Passed' for r in mine):3} of {len(mine)}  {key:14} {what}", flush=True)
-    (HOME / f"scores-{name}.json").write_text(json.dumps({"task": task, "rows": rows}, indent=1))
+        time.sleep(max(0, 65 - (time.time() - began)))
+    (HOME / f"scores-{name}.json").write_text(json.dumps(rows, indent=1))
 
 
 if __name__ == "__main__":
-    {"keys": keys, "score": score, "collect": collect}[sys.argv[1]](*sys.argv[2:])
+    {"keys": keys, "score": score}[sys.argv[1]](*sys.argv[2:])
