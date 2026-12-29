@@ -229,10 +229,13 @@ function painted(text, x, y, high, from, to, { width = 9 } = {}) {
       g.ellipse(a, b, r * 1.6, r * 0.7, Math.random() * 3, 0, 7);
       g.fill();
     }
-    g.globalCompositeOperation = "source-atop";
+    const letters = canvas(w, h, (m) => m.drawImage(g.canvas, 0, 0));
+    g.globalCompositeOperation = "source-over";
     g.globalAlpha = 1;
     grime(g, w, h, noise, "soft-light", 0.4, 2);
     grime(g, w, h, fine, "overlay", 0.2, 1);
+    g.globalCompositeOperation = "destination-in";
+    g.drawImage(letters, 0, 0);
   });
   const edge = new T.Plane(V(-1, 0, 0), 0), tail = new T.Plane(V(1, 0, 0), 0);
   const m = mesh(new T.PlaneGeometry(width, high * 1.9), new T.MeshStandardMaterial({ map: texture(c), transparent: true, roughness: 0.9, clippingPlanes: [edge, tail], polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }), scene, x, y, 0.0535);
@@ -266,8 +269,8 @@ function pin(c, at, { from, to, dx = -0.3, dy = -1, scale = 1 }) {
   } });
 }
 
-function bubble(text, at, { from, to, hire = false, wide = 520 }) {
-  const size = 46, pad = 34, probe = canvas(8, 8, () => {}).getContext("2d");
+function bubble(text, at, { from, to, hire = false, wide = 580 }) {
+  const size = 52, pad = 36, probe = canvas(8, 8, () => {}).getContext("2d");
   probe.font = `${hire ? 600 : 500} ${size}px Anek`;
   const rows = [];
   for (const word of text.split(" ")) {
@@ -446,7 +449,7 @@ function paper(shop, title, count, from, to) {
 
 // ---------------------------------------------------------------- the story
 
-const [bad, good, idle] = shops, who = 77121;
+const [bad, good, idle] = shops, who = 40;
 const mouth = (s) => () => V(s.group.position.x - 0.52, STEP + 1.74, 0.74);
 const boxTop = (s) => () => V(s.group.position.x + 0.26, STEP + 2.02, -0.9);
 const work = (s) => () => V(s.group.position.x + 0.86, STEP + 1.86, -0.6);
@@ -560,12 +563,12 @@ cam(bar(1, 1), X(1) - 1.5, 1.15, 2.75, X(1) + 0.5, 1.4, { blur: 0.05 });
 cam(bar(2, 1), X(2) - 1.1, 1.4, 3.6, X(2) + 0.1, 1.5, { blur: 0.05 });
 cam(bar(3, 1), X(1) + 0.5, 2.0, wide, X(1), 2.35);
 cam(bar(4, 1), X(1) + 0.1, 2.0, wide - 0.4, X(1), 2.3);
-cam(T0.ask1 - 0.1, X(0) + 0.95, 1.75, 5.5, X(0) + 0.02, 1.62);
-cam(T0.say1 + 2.2, X(0) + 0.6, 1.72, 4.9, X(0) + 0.05, 1.62);
-cam(T0.ask2 - 0.1, X(1) + 0.75, 1.75, 5.2, X(1) + 0.08, 1.62);
-cam(T0.say2 + 2.2, X(1) - 0.2, 1.72, 4.8, X(1) + 0.12, 1.6);
-cam(T0.hello + 0.1, X(2) - 0.5, 1.75, 5.3, X(2) + 0.05, 1.6);
-cam(T0.hello + 1.9, X(2) - 0.3, 1.75, 5.0, X(2) + 0.05, 1.6);
+cam(T0.ask1 - 0.1, X(0) + 0.95, 1.8, 5.0, X(0) + 0.0, 1.74);
+cam(T0.say1 + 2.2, X(0) + 0.5, 1.78, 4.3, X(0) + 0.06, 1.72);
+cam(T0.ask2 - 0.1, X(1) + 0.75, 1.8, 4.9, X(1) + 0.06, 1.74);
+cam(T0.say2 + 2.2, X(1) + 0.05, 1.78, 4.3, X(1) + 0.12, 1.72);
+cam(T0.hello + 0.1, X(2) - 0.5, 1.8, 4.8, X(2) + 0.04, 1.72);
+cam(T0.hello + 1.9, X(2) - 0.2, 1.8, 4.4, X(2) + 0.05, 1.72);
 cam(T0.sign2 + 0.7, X(1) + 0.2, 1.95, wide - 0.2, X(1), 2.35);
 cam(T0.paper1 - 1.2, X(1) - 0.1, 1.95, wide - 0.5, X(1), 2.35);
 cam(T0.paper1 + 0.2, X(0) + 1.35, 1.85, 2.35, X(0) + 0.72, 1.66, { tz: -0.4, blur: 0.03 });
