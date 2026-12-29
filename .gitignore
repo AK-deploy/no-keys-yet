@@ -10,3 +10,4 @@ runs/
 .DS_Store
 *.egg-info/
 .dev.vars
+.evals.json
