@@ -8,12 +8,14 @@ until curl -s -m 5 localhost:8000/health/ > /dev/null; do sleep 5; done
 pkill -f steady.py; setsid nohup python3 $Q/steady.py > ~/steady.log 2>&1 &
 export OPENAI_BASE_URL=http://127.0.0.1:11500/v1; sleep 1
 echo "ready $(date -u +%T)"
+whole() { grep -q "customers right" ~/$1.txt 2>/dev/null && ! grep -qE "OSError: 5[0-9][0-9]|HTTP Error 5[0-9][0-9]|Connection refused|timed out|shutting down" ~/$1.txt; }
 one() {
-  if [ -f ~/$1.whole ]; then echo "== $1 kept"; else
-    mv ~/$1.* ~/cut-off/ 2>/dev/null; bash $Q/run.sh $1 $2 $3
-    if grep -qE "shutting down|refused|timed out" ~/$1.txt; then echo "== $1 CUT OFF"; exit 1; fi
-    touch ~/$1.whole
-  fi; echo "== $1"; cat ~/$1.txt; }
+  for try in 1 2 3; do
+    whole $1 && break
+    mkdir -p ~/cut-off/$1-$try; mv ~/$1.* ~/cut-off/$1-$try/ 2>/dev/null; bash $Q/run.sh $1 $2 $3
+  done
+  whole $1 || { echo "== $1 CUT OFF"; exit 1; }
+  echo "== $1"; cat ~/$1.txt; }
 one same-new $NEW observe; one same-old $OLD observe; one fresh-new $NEW fresh; one fresh-old $OLD fresh
 sleep 20; cd ~/code-same-new || cd /workspaces/no-keys-yet; . ~/.fagi.env
 for r in same-old same-new fresh-old fresh-new; do
