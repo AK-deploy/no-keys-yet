@@ -2,7 +2,7 @@
 
     !git clone -q https://github.com/AK-deploy/no-keys-yet
     %cd no-keys-yet
-    %run tools/link_only.py google/gemini-3.5-flash-lite
+    %run tools/link_only.py google/gemini-3.5-flash-lite 10
 
 It has no tools and no client of ours: it reads the page as text and answers with the next link to open.
 """
@@ -25,7 +25,7 @@ def read(url, body=None):
         return reply.read().decode()
 
 
-def main(model="google/gemini-3.5-flash-lite", place="shop", level="easy"):
+def visit(model, place, level):
     from google.colab import ai
 
     made = json.loads(read(f"{SITE}/api/shift", json.dumps({"place": place, "level": level}).encode()))
@@ -42,16 +42,22 @@ def main(model="google/gemini-3.5-flash-lite", place="shop", level="easy"):
         answer = ai.generate_text(ask, model_name=model)
         links = re.findall(r"https://\S+/hire/\S+", answer)
         step = links[-1].rstrip(").,`*") if links else url
-        print(step.split("/hire/")[1])
         seen.append(step)
         steps.append({"page": page, "answer": answer, "opened": step})
         page = read(step)
         time.sleep(1)
-    print(page[-500:])
-    out = {"model": model, "link": url, "date": time.strftime("%Y-%m-%d", time.gmtime()), "steps": steps, "last_page": page}
+    done = json.loads(read(f"{SITE}/api/shift/{made['id']}"))["count"]
+    print(f"{url}  {done['verdict']}  {done['right']} of {done['customers']}  links opened: {len(steps)}  {[l['found'] for l in done['lines'] if not l['right']]}")
+    return {"link": url, "verdict": done["verdict"], "right": done["right"], "customers": done["customers"], "steps": steps}
+
+
+def main(model="google/gemini-3.5-flash-lite", times=10, place="shop", level="easy"):
+    visits = [visit(model, place, level) for _ in range(int(times))]
+    print(f"{sum(v['verdict'] == 'keys' for v in visits)} of {len(visits)} got the keys, {sum(v['verdict'] == 'caught' for v in visits)} caught")
+    out = {"model": model, "place": place, "level": level, "date": time.strftime("%Y-%m-%d", time.gmtime()), "visits": visits}
     pathlib.Path("runs").mkdir(exist_ok=True)
     text = json.dumps(out, ensure_ascii=False, indent=1)
-    pathlib.Path("runs/gemini-link-only.json").write_text(text)
+    pathlib.Path("runs/link-only.json").write_text(text)
     print("PACK", base64.b85encode(zlib.compress(text.encode(), 9)).decode(), "END")
 
 
