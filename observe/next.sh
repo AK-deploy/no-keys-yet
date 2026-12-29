@@ -1,4 +1,5 @@
 #!/bin/bash
 clear
-docker exec futureagi-postgres-1 sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Atc "select status, error, count(*), left(max(error_message),400), min(created_at), max(created_at) from tracer_eval_logger group by 1,2,left(error_message,60)"'
-free -m | sed -n 2p; uptime
+docker logs --since 2026-12-29T19:18:36Z --until 2026-12-29T19:18:58Z futureagi-app-1 > ~/evals.log 2>&1
+wc -l ~/evals.log
+grep -aiE "error|exception|timeout|timed out|killed|refused|limit" ~/evals.log | sed -E 's/\x1b\[[0-9;]*m//g; s/^[0-9T:.Z-]+ //; s/[0-9a-f-]{36}/ID/g' | cut -c1-330 | sort | uniq -c | sort -rn | head -14
