@@ -1,4 +1,8 @@
 #!/bin/bash
-df -h / | tail -1; ollama list; curl -s -o /dev/null -w 'health %{http_code}\n' http://localhost:8000/health/
-cd /workspaces/no-keys-yet && git pull -q origin main; pip install -q fi-instrumentation-otel 2>&1 | tail -1
-time curl -s http://127.0.0.1:11434/v1/chat/completions -H 'content-type: application/json' -d '{"model":"gemma4:e4b","reasoning_effort":"none","messages":[{"role":"user","content":"Say hello in five words."}]}' | head -c 600
+cd /workspaces/no-keys-yet
+until curl -sf -o /dev/null http://localhost:8000/health/; do sleep 5; done
+[ -f ~/.fagi.env ] || python3 observe/platform.py keys
+(mkdir -p ~/pw && cd ~/pw && npm init -y && npm i playwright && npx playwright install --with-deps chromium) > ~/pw.log 2>&1 &
+. ~/.fagi.env; date -u +%FT%TZ | tee ~/before.start
+PYTHONPATH=. python3 -u observe/shifts.py model:gemma4:e4b ~/before.json easy 2>&1 | tee ~/before.txt
+date -u +%FT%TZ | tee ~/before.end
