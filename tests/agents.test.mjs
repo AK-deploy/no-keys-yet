@@ -20,3 +20,15 @@ for (const [name, make] of Object.entries(AGENTS)) {
     }
   });
 }
+
+test("the page asks for all of its modules at once", async () => {
+  const { readFileSync } = await import("node:fs"), { posix } = await import("node:path");
+  const read = (f) => readFileSync(new URL(`../web/${f}`, import.meta.url), "utf8"), seen = new Set();
+  const walk = (f) => {
+    if (seen.has(f)) return;
+    seen.add(f);
+    for (const [, next] of read(f).matchAll(/(?:from|import)\s*"(\.[^"]+)"/g)) walk(posix.normalize(posix.join(posix.dirname(f), next)));
+  };
+  walk("main.js");
+  assert.deepEqual([...read("index.html").matchAll(/modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort(), [...seen].sort());
+});
