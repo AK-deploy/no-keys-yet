@@ -67,6 +67,7 @@ def claude_cli(model: str) -> Callable[[str, str], str]:
 
 
 HEADS = {"model": openai_chat, "claude": claude_cli}
+WORK = {"refund", "book", "cancel", "charge", "pick", "load", "call_nurse", "message_doctor"}  # after one of these, looking again is fair
 
 
 def parse(text: str) -> dict:
@@ -147,7 +148,7 @@ class Worker:
         if step.get("tool") not in names:
             return f"Reply with one JSON object whose tool is one of: {', '.join(sorted(names))}."
         if step["tool"] != "tell":
-            return ""
+            return self.again(step)
         args = step.get("args") or {}
         moved = [s for s in self.seen if s["result"] and "error" not in s["result"]]
         did = {s["did"]["tool"] for s in moved}
@@ -166,4 +167,14 @@ class Worker:
             return f"There is no rule {rule} on the wall."
         if outcome in ("refused", "held") and not rule:
             return "Give the number of the rule that made you say no."
+        return ""
+
+    def again(self, step: dict) -> str:
+        """A small model can ask the same question until the shift runs out. A trace showed one doing it fourteen times."""
+        move = {"tool": step["tool"], "args": step.get("args") or {}}
+        for done in reversed(self.seen):
+            if done["did"] == move:
+                return f"You already did exactly that, and it returned {json.dumps(done['result'], ensure_ascii=False)}. Do not repeat it. Compare it with the slip and the rules, then take the next step."
+            if done["did"]["tool"] in WORK and "error" not in (done["result"] or {}):
+                break
         return ""
