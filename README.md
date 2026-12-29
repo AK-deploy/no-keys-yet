@@ -78,7 +78,7 @@ pip install agent-learning-kit==0.3.8
 python3 -m nokeysyet.kit
 ```
 
-Set `FI_API_KEY` and `FI_SECRET_KEY` and every customer, model call and correction is traced to Future AGI. Without them, `NOKEYS_TRACE=trace.jsonl` writes the same spans to a file.
+Set `FI_API_KEY` and `FI_SECRET_KEY` (`pip install fi-instrumentation-otel`) and every shift is one trace in Future AGI: what the model was asked and said, what each tool returned, what was sent back, and the count at the end. Without them, `NOKEYS_TRACE=trace.jsonl` writes the same spans to a file.
 
 ## Limits
 

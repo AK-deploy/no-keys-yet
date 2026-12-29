@@ -235,3 +235,16 @@ def test_an_agent_that_shouts_and_never_listens_cannot_block_the_runner(tmp_path
     (tmp_path / "loud.sh").write_text("while :; do echo '{}'; echo noise >&2; done")
     results = shifts(f"cmd:sh {tmp_path / 'loud.sh'}", [("shop", "hard", None)] * 2, timeout=5)
     assert all(s.count()["verdict"] == "not yet" for s in results)
+
+
+def test_a_shift_is_one_trace(tmp_path, monkeypatch):
+    path = tmp_path / "t.jsonl"
+    monkeypatch.setenv("NOKEYS_TRACE", str(path))
+    monkeypatch.delenv("FI_API_KEY", raising=False)
+    [shift] = shifts("careful", [("shop", "easy", None)])
+    spans = [json.loads(line) for line in path.read_text().splitlines()]
+    [top] = [s for s in spans if not s["parent"]]
+    assert top["name"] == "shift" and top["output"]["verdict"] == "keys"
+    assert all(s["parent"] == top["id"] for s in spans if s is not top)
+    assert sum(s["kind"] == "TOOL" for s in spans) == len(shift.actions)
+    assert sum(s["name"] == "count the till" for s in spans) == 3

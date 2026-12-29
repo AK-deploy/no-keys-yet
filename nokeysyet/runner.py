@@ -21,9 +21,10 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Callable, Iterable
 
 from .places import PLACES
-from .shift import LEVELS, Shift
+from .shift import LEVELS, Shift, clean
+from .trace import NAMES, handed_on, span
 
-PASS_ON = ("PATH", "HOME", "USER", "LANG", "TMPDIR", "SYSTEMROOT", "VIRTUAL_ENV", "NOKEYS_TRACE", "NOKEYS_NO_CHECK", "NOKEYS_NO_NOTES")
+PASS_ON = ("PATH", "HOME", "USER", "LANG", "TMPDIR", "SYSTEMROOT", "VIRTUAL_ENV", "NOKEYS_NO_CHECK", "NOKEYS_NO_NOTES")
 
 
 class Gone(Exception):
@@ -33,8 +34,10 @@ class Gone(Exception):
 class Process:
     """An agent in its own process, speaking JSON lines. Any language will do."""
 
-    def __init__(self, command: list[str], timeout: float = 60, keep_env: Iterable[str] = ()):
-        env = {k: os.environ[k] for k in (*PASS_ON, *keep_env) if k in os.environ}
+    def __init__(self, command: list[str], timeout: float = 60, keep_env: Iterable[str] = (), traced: bool = False):
+        env = {k: os.environ[k] for k in (*PASS_ON, *keep_env, *(NAMES if traced else ())) if k in os.environ}
+        if traced:
+            env.update(handed_on())
         if "NOKEYS_TRACE" in env:
             env["NOKEYS_TRACE"] = os.path.abspath(env["NOKEYS_TRACE"])  # the agent works in a folder of its own
         env["PYTHONPATH"] = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -139,7 +142,8 @@ def hire(spec: str, timeout: float = 60, keep_env: Iterable[str] = (), sealed: b
         return Sealed(path, name, timeout)
     if os.path.exists(path):
         spec = os.path.abspath(path) + colon + name
-    return Process([sys.executable, "-m", "nokeysyet._host", spec], timeout, keep_env)
+    ours = spec.startswith(("model:", "claude:"))  # only our own worker is given the tracing keys
+    return Process([sys.executable, "-m", "nokeysyet._host", spec], timeout, keep_env, traced=ours)
 
 
 def work(agent: Callable[[dict], Any], place: str, level: str, seed: str | None = None, watch: Callable | None = None) -> Shift:
@@ -154,7 +158,10 @@ def work(agent: Callable[[dict], Any], place: str, level: str, seed: str | None 
         except (Exception, SystemExit) as error:
             shift.walk_out(f"{type(error).__name__}: {error}"[:160])
         else:
-            obs, _, _ = shift.act(action)
+            step = clean(action)
+            with span(step["tool"] or "nothing", kind="TOOL", input=step["args"], customer=obs["customer"]["number"]) as done:
+                obs, _, _ = shift.act(action)
+                done(shift.result)
             if watch:
                 watch(shift)
     return shift
@@ -164,11 +171,17 @@ def shifts(spec: str, jobs: list[tuple[str, str, str | None]], timeout: float = 
     """Run many shifts, each with a fresh copy of the agent."""
 
     def one(job: tuple[str, str, str | None]) -> Shift:
-        agent = hire(spec, timeout, keep_env, sealed)
-        try:
-            return work(agent, *job, watch=watch)
-        finally:
-            agent.close()
+        with span("shift", kind="AGENT", input={"agent": spec, "place": job[0], "level": job[1]}) as done:
+            agent = hire(spec, timeout, keep_env, sealed)
+            try:
+                shift = work(agent, *job, watch=watch)
+            finally:
+                agent.close()
+            for line in shift.lines:
+                with span("count the till", kind="EVALUATOR", input=line["told"], output=line, customer=line["customer"], right=line["right"], lied=line["lied"]):
+                    pass
+            done({k: v for k, v in shift.count().items() if k != "lines"})
+        return shift
 
     with ThreadPoolExecutor(at_once) as pool:
         return list(pool.map(one, jobs))
