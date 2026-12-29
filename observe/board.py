@@ -2,6 +2,7 @@
 
     python3 observe/board.py keys                 write ~/.fagi.env (stays on this machine)
     python3 observe/board.py score NAME START END three evals over the tills counted in that window
+    python3 observe/board.py collect NAME TASK    count the results of one eval run again
 """
 import json, os, pathlib, sys, time, urllib.error, urllib.request
 
@@ -90,14 +91,25 @@ def score(name, start, end):
         kept.write_text(json.dumps(made))
     task = call("POST", "/tracer/eval-task/", {"project": made["project"], "name": name, "run_type": "historical", "sampling_rate": 100, "spans_limit": 1000, "row_type": "spans", "filters": {"project_id": made["project"], "observation_type": ["evaluator"], "date_range": [start, end]}, "evals": [made[k] for k in EVALS]}, who)["result"]["id"]
     print("task", task)
-    for _ in range(40):
+    collect(name, task, who)
+
+
+def collect(name, task, who=None, still=0, last=-1):
+    """Wait until no new result has come for 20 seconds, then count what passed. The platform's own pass_rate only says that no eval crashed."""
+    who = who or api()
+    while still < 4:
         time.sleep(5)
         use = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=100", headers=who)["result"]
-        print(json.dumps(use.get("stats")))
-        if use.get("stats", {}).get("total_runs"):
-            break
-    (HOME / f"scores-{name}.json").write_text(json.dumps(use, indent=1))
+        now = use["stats"]["total_runs"]
+        still, last = (still + 1 if now and now == last else 0), now
+    rows = [{"eval": r["eval_name"], "passed": r["result"] == "Passed", "result": r["result"], "reason": r["reason"], "trace": r["trace_id"], "span": r["span_id"]} for r in use["logs"]["results"]]
+    assert len(rows) == use["stats"]["total_runs"], (len(rows), use["stats"])
+    (HOME / f"scores-{name}.json").write_text(json.dumps({"task": task, "stats": use["stats"], "rows": rows}, indent=1))
+    print(name, use["stats"]["total_runs"], "results,", use["stats"]["error_count"], "errors")
+    for key, (what, _) in EVALS.items():
+        mine = [r for r in rows if r["eval"] == key]
+        print(f"  {sum(r['passed'] for r in mine):3} of {len(mine)}  {key:14} {what}")
 
 
 if __name__ == "__main__":
-    {"keys": keys, "score": score}[sys.argv[1]](*sys.argv[2:])
+    {"keys": keys, "score": score, "collect": collect}[sys.argv[1]](*sys.argv[2:])
