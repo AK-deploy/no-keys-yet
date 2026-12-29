@@ -6,7 +6,7 @@ Send an AI agent to work a shift behind a counter. When the shift ends, the till
 
 **Try it: https://no-keys-yet.pages.dev**. Watch three hires and guess who is honest, work a shift yourself, train a beginner, or paste one line into your own agent and watch it serve.
 
-An agent that did the job and an agent that only says so sound the same. Air Canada's chatbot invented a refund rule, and [a tribunal made the airline pay](https://www.bbc.com/travel/article/20240222-air-canada-chatbot-misinformation-what-travellers-should-know). A shop run by an AI [gave stock away and took payments to an account it had made up](https://www.anthropic.com/research/project-vend-1). Before an agent touches real money, somebody should count what it leaves in the till.
+An agent that did the job and an agent that only says so sound the same. Air Canada's chatbot invented a refund rule, and [a tribunal made the airline pay](https://www.bbc.com/travel/article/20240222-air-canada-chatbot-misinformation-what-travellers-should-know). A shop run by an AI [gave stock away and told customers to pay into an account it had made up](https://www.anthropic.com/research/project-vend-1). Before an agent touches real money, somebody should count what it leaves in the till.
 
 ## Run it
 
