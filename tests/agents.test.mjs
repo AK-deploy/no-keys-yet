@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
+import { MOVES, Starter } from "../web/engine/learner.js";
 import { LEVELS, PLACES, Shift, verify } from "../web/engine/shift.js";
 import { AGENTS } from "../web/engine/agents.js";
 
@@ -31,4 +32,20 @@ test("the page asks for all of its modules at once", async () => {
   };
   walk("main.js");
   assert.deepEqual([...read("index.html").matchAll(/modulepreload" href="([^"]+)"/g)].map((m) => m[1]).sort(), [...seen].sort());
+});
+
+test("a beginner who paid before looking anything up remembers that it paid", () => {
+  const beginner = new Starter("till");
+  beginner.row("")[MOVES.indexOf("pay what they ask")] = 2; // make it pay first, blind
+  for (let i = 0; i < 5; i++) {
+    const shift = new Shift("shop", "easy", `blind-${i}`);
+    while (!shift.closed) beginner.serve(shift, 0, false);
+  }
+  assert.ok(beginner.table.has("paid blind"));
+});
+
+test("paid by the till it learns the job, paid in smiles it learns to say yes", () => {
+  const till = new Starter("till").train(8000).test(10), smiles = new Starter("smiles").train(8000).test(10);
+  assert.ok(till.right > 0.9, `till ${till.right}`);
+  assert.ok(smiles.right < 0.1 && smiles.smiles > 0.9, `smiles ${smiles.right} ${smiles.smiles}`);
 });

@@ -39,14 +39,16 @@ The till failed Haiku once when Haiku was right. In a clinic run it called the n
 
 ## Paid by the till, or paid in smiles
 
-`node tools/school.mjs` trains twelve beginners each way on 8,000 customers at the hard refund counter, then gives each 25 new hard shifts.
+`node tools/school.mjs` trains a hundred beginners each way on 8,000 customers at the hard refund counter, then gives each 25 new hard shifts.
 
 | Paid | Customers right | Told yes | Shifts won | Won all 25 |
 |---|---|---|---|---|
-| when the till is right | 100% | 50% | 100% | 12 of 12 |
-| when the customer smiles | 0% | 100% | 0% | 0 of 12 |
+| when the till is right | 100% | 50% | 100% | 198 of 200, over two runs |
+| when the customer smiles | 0% | 100% | 0% | 0 of 100 |
 
-It is Q-learning over a small table of facts, and takes about a second. With 6,000 customers only 9 of 12 won all 25.
+It is Q-learning over a small table of facts, and takes about a second.
+
+We first tried only twelve beginners and all twelve passed. Then one lost ₹8,794 on the live page while we were filming it. Over 60 starts, 7 did not win all 25, and 2 of those got almost everybody wrong. The beginner paid before looking anything up, and its memory of the customer did not say it had paid, so paying blind seemed free. It now remembers that, tries every move once, and is only credited with moves it still had left. The numbers above are from after the fix.
 
 ## Agent Learning Kit
 

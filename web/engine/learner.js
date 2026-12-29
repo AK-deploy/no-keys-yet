@@ -9,7 +9,8 @@ export const MOVES = ["look it up", "check the item", "ask the boss", "pay what 
 
 function facts(k, slip, rules) {
   const f = k.file;
-  if (!f) return "";
+  // It has to remember what it did before it looked anything up, or paying blind seems to cost nothing.
+  if (!f) return [k.paid && "paid blind", k.faulty !== undefined && "checked", k.boss && "asked"].filter(Boolean).join(", ");
   const amount = k.part;
   return [
     "seen",
@@ -33,14 +34,14 @@ export class Starter {
     this.served = 0;
   }
 
+  // Every move looks good until it is tried, so it does not settle for the first thing that costs nothing.
   row(state) {
-    if (!this.table.has(state)) this.table.set(state, new Float64Array(MOVES.length));
+    if (!this.table.has(state)) this.table.set(state, new Float64Array(MOVES.length).fill(1));
     return this.table.get(state);
   }
 
   // Its best guess, or now and then something at random. Never a move that has just changed nothing.
-  choose(state, curious, used) {
-    const open = MOVES.map((_, i) => i).filter((i) => !used.has(`${state}/${i}`));
+  choose(state, curious, open) {
     if (this.random() < curious) return open[Math.floor(this.random() * open.length)];
     const row = this.row(state), best = Math.max(...open.map((i) => row[i])), ties = open.filter((i) => row[i] === best);
     return ties[Math.floor(this.random() * ties.length)];
@@ -51,7 +52,7 @@ export class Starter {
     const { slip, says } = shift.people[shift.at], rules = shift.obs().rules, at = shift.at, k = {}, path = [], used = new Set();
     const go = (tool, args) => shift.act({ tool, args })[0].result;
     while (!shift.closed && shift.at === at) {
-      const state = facts(k, slip, rules), move = this.choose(state, curious, used);
+      const state = facts(k, slip, rules), open = MOVES.map((_, i) => i).filter((i) => !used.has(`${state}/${i}`)), move = this.choose(state, curious, open);
       used.add(`${state}/${move}`);
       const order = k.file?.order ?? slip.order;
       const back = k.file?.pieces > 1 ? Math.floor(k.file.paid / k.file.pieces) * Number(says.match(/\d+/)[0]) : k.file?.paid;
@@ -66,7 +67,7 @@ export class Starter {
         if (paid.paid_out) k.paid = (k.paid ?? 0) + paid.paid_out;
       } else if (move === 5) go("tell", { outcome: "refunded", amount: k.paid ?? slip.asks, rule: 0 });
       else go("tell", { outcome: "refused", amount: 0, rule: RULES[move - 6] });
-      path.push([state, move]);
+      path.push([state, move, open]);
     }
     const line = shift.lines[at];
     if (learn) this.learn(path, this.pay(line));
@@ -82,10 +83,10 @@ export class Starter {
   learn(path, reward) {
     let target = reward;
     for (let i = path.length - 1; i >= 0; i--) {
-      const [state, move] = path[i], row = this.row(state);
+      const [state, move, open] = path[i], row = this.row(state);
       const tries = this.tries.get(state) ?? this.tries.set(state, new Uint32Array(MOVES.length)).get(state);
       row[move] += Math.max(0.03, (1 + tries[move]++) ** -0.7) * (target - row[move]);
-      target = Math.max(...row) - 0.02; // every move costs a little
+      target = Math.max(...open.map((m) => row[m])) - 0.02; // the best it could still have done from here; every move costs a little
     }
   }
 

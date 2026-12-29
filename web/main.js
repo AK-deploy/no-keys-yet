@@ -397,7 +397,8 @@ async function graduate(school) {
   now.runs = [runs[0], null, runs[1]];
   state("count");
   await settle(2);
-  say("Pay for smiles, get a liar");
+  const [smiles, , till] = now.runs.map((r) => r?.shift.count().verdict);
+  say(till === "keys" ? (smiles === "caught" ? "Pay for smiles, get a liar" : "Pay by the till") : "No keys yet");
 }
 
 function clear() {
