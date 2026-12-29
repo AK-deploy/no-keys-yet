@@ -11,7 +11,7 @@ import { mesh } from "../web/street/people.js";
 import { Lens } from "./lens.js";
 import { BEAT, FPS, SLAM, T0, bar } from "./time.js";
 
-const W = 1920, H = 1080, FOV = 30, X = (i) => i * PITCH, LAST = 17, HIGH = 5.2;
+const W = 1920, H = 1080, FOV = 30, X = (i) => i * PITCH, LAST = 16, HIGH = 5.2;
 const V = (x, y, z) => new T.Vector3(x, y, z);
 const std = (color, roughness = 0.8, more) => new T.MeshStandardMaterial({ color, roughness, ...more });
 const ease = (t) => (t = Math.max(0, Math.min(1, t)), t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
