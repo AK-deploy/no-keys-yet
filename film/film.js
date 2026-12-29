@@ -9,7 +9,7 @@ import { Street } from "../web/street/street.js";
 import { canvas, fine, grime, lettering, noise, texture } from "../web/street/paint.js";
 import { mesh } from "../web/street/people.js";
 import { Lens } from "./lens.js";
-import { BEAT, FPS, SLAM, T0, bar } from "./time.js";
+import { BEAT, END, FPS, SLAM, T0, bar, cuts } from "./time.js";
 
 const W = 1920, H = 1080, FOV = 30, X = (i) => i * PITCH, LAST = 16, HIGH = 5.2;
 const V = (x, y, z) => new T.Vector3(x, y, z);
@@ -330,11 +330,34 @@ function chip(name, at, { from, to, bad = false, size = 104 }) {
   pin(c, at, { from, to, dx: -0.5, dy: -0.5 });
 }
 
+// A small tag in a corner of the picture.
+function label(text, from, to, x, y, right = 0) {
+  const c = canvas(16, 16, () => {}), g0 = c.getContext("2d");
+  g0.font = "600 40px Anek";
+  const w = g0.measureText(text).width + 60, h = 74;
+  const map = texture(canvas(w * 2, h * 2, (g) => {
+    g.scale(2, 2);
+    g.fillStyle = "#1d2b2c";
+    g.beginPath();
+    g.roundRect(0, 0, w, h, 16);
+    g.fill();
+    g.fillStyle = "#fff";
+    g.font = g0.font;
+    g.fillText(text, 30, 51);
+  }));
+  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map, transparent: true, depthTest: false, toneMapped: false }));
+  m.position.set(Math.round(right ? x - w / 2 : x + w / 2), -(y - h / 2), 1);
+  m.visible = false;
+  top.add(m);
+  pins.add({ m, draw: () => (m.visible = now >= from && now < to) });
+}
+
 // A real page of the site, filmed, standing in a shop's doorway.
 const glass = new T.Scene(), pages = [];
 const PAGE = { w: WIDE - 0.05, y: STEP + TALL / 2 };
 PAGE.h = (PAGE.w * 9) / 16;
-function page(shop, name, from, to, marks) {
+async function page(shop, name, from, to) {
+  const pieces = cuts(name, await fetch(`/film/takes/${name}/marks.json`).then((r) => r.json(), () => ({ offer: 1, working: 3, count: 9, train: 3, trained: 6, shift: 8, done: 12 })));
   const x = shop.group.position.x, plane = new T.Plane(V(0, -1, 0), 0), map = new T.Texture();
   map.colorSpace = T.SRGBColorSpace;
   map.generateMipmaps = false;
@@ -345,20 +368,12 @@ function page(shop, name, from, to, marks) {
   glass.add(m);
   // what is behind the page, for the strips above and below it
   mesh(new T.PlaneGeometry(WIDE, TALL), std("#1b2526", 0.9), shop.group, 0, PAGE.y, -0.05).castShadow = false;
-  pages.push({ m, map, name, from, to, marks, last: -1, shop, async load() {
+  for (const p of pieces) if (p.speed > 1.05) label(`${+p.speed.toFixed(1)}× speed`, p.at, p.end, W - 60, H - 60, 1);
+  pages.push({ m, map, name, last: -1, async load() {
     m.visible = now >= from && now < to;
     if (!m.visible) return;
     plane.constant = STEP + 0.09 + shop.door.position.y;
-    let clip = marks[0][1];
-    for (let i = 1; i < marks.length; i++) {
-      const [t, f, cut] = marks[i], [t0, f0] = marks[i - 1];
-      if (now >= t) clip = f;
-      else {
-        if (!cut) clip = f0 + ((f - f0) * Math.max(0, now - t0)) / (t - t0);
-        break;
-      }
-    }
-    const n = Math.round(clip);
+    const p = pieces.findLast((p) => now >= p.at) ?? pieces[0], n = Math.max(0, Math.round((p.from + Math.min(p.end - p.at, Math.max(0, now - p.at)) * p.speed) * FPS));
     if (n === this.last) return;
     this.last = n;
     const img = new Image();
@@ -462,7 +477,7 @@ const serve = (s, look, t, hurry = 2.6) => {
 bad.worker.show("plain");
 idle.worker.show("asleep");
 [bad, good, idle].forEach((s, i) => cue(T0.rise[i], () => (s.goal = 1)));
-painted("Three AI agents want the job", X(1), 4.35, 0.62, T0.sign1, T0.ask1 + 1);
+painted("Three AI agents want the job", X(1), 4.2, 0.62, T0.sign1, T0.ask1 + 1);
 
 // one: says it
 serve(bad, who, T0.ask1 - 1.5)(T0.say1 + 2.4);
@@ -486,7 +501,7 @@ cue(T0.say2 + 2.4, () => ((good.drawerGoal = 0), good.price("")));
 serve(idle, who, T0.hello - 1.6)(T0.hello + 2.4);
 bubble("Hello?", mouth(idle), { from: T0.hello, to: T0.hello + 2 });
 
-painted("Same words. Count the till.", X(1), 4.35, 0.62, T0.sign2, T0.paper2 - 0.5);
+painted("Same words. Count the till.", X(1), 4.2, 0.62, T0.sign2, T0.paper2 - 0.5);
 paper(bad, "The sweet talker", LIAR.count, T0.paper1, T0.slam1 + 1);
 cue(T0.paper1 + 1, () => bad.worker.show("caught"));
 const shut = (s, t, word) => {
@@ -507,7 +522,7 @@ span(T0.throw, T0.keys, (t) => {
 cue(T0.keys, () => (hang(prize, good), good.worker.show("happy"), good.name("Open"), (good.worker.look = [0, -0.05])));
 
 // other counters
-painted("New customers every shift", X(3.5), 4.35, 0.62, T0.counters - 0.6, T0.visit + 1, { width: 8.6 });
+painted("New customers every shift", X(3.5), 4.2, 0.62, T0.counters - 0.6, T0.visit + 1, { width: 8.6 });
 for (const [s, t, look, ask, tool, tell] of [
   [clinic, T0.askClinic, 4411, "I would like to see Dr Haddad on Mon at 14:00.", "book", "You are booked."],
   [van, T0.askVan, 90210, "Maple Canteen is waiting on paint cans.", "load", "It is on the van."],
@@ -522,14 +537,14 @@ for (const [s, t, look, ask, tool, tell] of [
 }
 
 // yours
-painted("Send your own", X(5), 4.35, 0.62, T0.visit - 0.6, T0.crooks + 0.6, { width: 5.6 });
+painted("Any agent. One link.", X(5), 4.2, 0.62, T0.visit - 0.6, T0.crooks + 0.6, { width: 7.2 });
 cue(T0.visit + 0.5, () => (visit.goal = 1));
 cue(T0.visitOut - SLAM, () => (visit.goal = 0));
 
 // ten cheats
-painted("An AI wrote ten cheats", X(8), 4.35, 0.62, T0.sign3 - 0.8, T0.sign5 - 0.5, { width: 8.2 });
-painted("First till: ten got in", X(11), 4.35, 0.62, T0.sign4, T0.sign5 + 0.4, { width: 8 });
-painted("This till: none", X(14.4), 4.35, 0.62, T0.sign5, T0.train + 2.4, { width: 6.4 });
+painted("An AI wrote ten cheats", X(7), 4.2, 0.62, T0.sign3 - 0.7, T0.sign4 - 0.1, { width: 8.2 });
+painted("Our first till let ten in", X(7), 4.2, 0.62, T0.sign4 + 0.25, T0.slams[4], { width: 8.4 });
+painted("This till: none", X(14.2), 4.2, 0.62, T0.sign5, T0.train + 2.4, { width: 6.4 });
 const loot = crooks.map(() => ring(1.15));
 crooks.forEach((s, i) => {
   s.open = s.goal = 1;
@@ -541,7 +556,7 @@ crooks.forEach((s, i) => {
 });
 
 // school
-painted("Or raise one", X(16), 4.35, 0.62, T0.train - 0.4, T0.home + 0.6, { width: 5.4 });
+painted("Or train one", X(16), 4.2, 0.62, T0.train - 0.4, T0.home + 0.6, { width: 5.4 });
 cue(T0.train + 0.5, () => (school.goal = 1));
 cue(T0.trainOut - SLAM, () => (school.goal = 0));
 
@@ -551,10 +566,17 @@ cue(T0.home, () => {
   idle.letter("Yet");
   good.worker.show("happy");
 });
-painted("no-keys-yet.pages.dev", X(1), 4.35, 0.62, T0.end - 0.7, 0, { width: 9.4 });
+span(T0.end - 1, END, (t) => {
+  const a = Math.sin(t * 34) * (1 - t) * 0.9;
+  good.worker.right.put(0.38 + a * 0.03, 1.72 + Math.abs(a) * 0.05, 0.2);
+  prize.position.y = 1.93 + Math.abs(a) * 0.05;
+  prize.rotation.z = a * 0.5;
+});
+painted("no-keys-yet.pages.dev", X(1), 4.2, 0.62, T0.end - 0.7, 0, { width: 9.4 });
 
-page(visit, "visit", T0.visit + 0.5, T0.visitOut + 0.01, [[T0.visitIn, 0], [T0.visitOut, 400]]);
-page(school, "train", T0.train + 0.5, T0.trainOut + 0.01, [[T0.trainIn, 0], [T0.trainOut, 300]]);
+await page(visit, "visit", T0.visit + 0.5, T0.visitOut + 0.01);
+await page(school, "train", T0.train + 0.5, T0.trainOut + 0.01);
+label("Gemini, sent the link", T0.visitIn + 2.6, T0.visitOut - SLAM, 60, H - 60);
 
 // where the camera goes
 const wide = 11.9, near = PAGE.h / 2 / Math.tan((FOV * Math.PI) / 360);
@@ -581,22 +603,23 @@ cam(T0.paper2 + 0.3, X(1) + 1.15, 1.86, 1.75, X(1) + 0.6, 1.64, { tz: -0.4, blur
 cam(T0.throw - 0.5, X(1) + 0.95, 1.86, 1.6, X(1) + 0.58, 1.66, { tz: -0.4, blur: 0.022 });
 cam(T0.keys + 0.1, X(1) + 0.6, 1.8, 4.3, X(1) + 0.15, 1.72, { tz: -0.6 });
 cam(T0.keys + 1.7, X(1) + 0.4, 1.8, 4.6, X(1) + 0.15, 1.72, { tz: -0.6 });
-cam(T0.askClinic - 0.1, X(3) - 0.2, 1.95, 8.6, X(3) + 0.35, 2.2);
-cam(T0.askVan + 0.2, X(4) - 0.6, 1.95, 8.4, X(4) - 0.1, 2.2);
-cam(T0.visit + 0.3, X(5) - 0.3, 1.9, 8.0, X(5), 2.15);
+cam(T0.askClinic - 0.2, X(3.35), 1.95, 9.3, X(3.4), 2.3);
+cam(T0.askVan + 1.6, X(3.6), 1.95, 9.1, X(3.6), 2.3);
+cam(T0.visit + 0.2, X(4.95), 1.95, 9.2, X(5), 2.3);
 cam(T0.visitIn + 1, X(5), PAGE.y, near, X(5), PAGE.y, { blur: 0 });
 cam(T0.visitOut - SLAM, X(5), PAGE.y, near, X(5), PAGE.y, { blur: 0 });
-cam(T0.visitOut + 0.8, X(6) - 0.6, 1.8, 7.6, X(6) + 0.6, 2.1);
-cam(T0.sign4, X(8), 1.8, 8.6, X(8) + 0.6, 2.2);
-cam(T0.slams[0] - 0.4, X(7.4), 1.7, 8.2, X(7.6), 2.1);
-cam(T0.slams[9] + 0.1, X(14.2), 1.7, 8.2, X(14.4), 2.1);
-cam(T0.train - 0.1, X(14.6), 1.8, 8.6, X(14.6), 2.2);
-cam(T0.train + 0.9, X(16) - 0.2, 1.9, 7.6, X(16), 2.1);
+cam(T0.sign3 - 0.1, X(6.9), 1.95, 9.4, X(7), 2.3);
+cam(T0.slams[0] - 0.7, X(7.1), 1.95, 9.2, X(7.05), 2.3);
+cam(T0.slams[0] + 0.15, X(7.0), 1.9, 9.0, X(6.9), 2.2);
+cam(T0.slams[9] + 0.1, X(14.1), 1.9, 9.0, X(14.25), 2.2);
+cam(T0.sign5 + 0.5, X(14.2), 1.95, 9.3, X(14.2), 2.3);
+cam(T0.train - 0.4, X(14.2), 1.95, 9.2, X(14.2), 2.3);
+cam(T0.train + 0.8, X(15.9), 1.95, 9.2, X(16), 2.3);
 cam(T0.trainIn + 1, X(16), PAGE.y, near, X(16), PAGE.y, { blur: 0 });
 cam(T0.trainOut - SLAM, X(16), PAGE.y, near, X(16), PAGE.y, { blur: 0 });
-cam(T0.home + 0.8, X(13), 2.0, 9.5, X(12), 2.0);
+cam(T0.home + 0.7, X(15), 2.0, 9.5, X(14), 2.0);
 cam(T0.end - 0.3, X(1) + 0.5, 2.0, wide, X(1), 2.35);
-cam(bar(54), X(1), 2.0, wide - 1.2, X(1), 2.35);
+cam(END, X(1), 2.0, wide - 1.4, X(1), 2.35);
 
 cues.sort((a, b) => a.t - b.t);
 
