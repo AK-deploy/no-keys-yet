@@ -1,4 +1,5 @@
 #!/bin/bash
-curl -fsSL https://ollama.com/install.sh -o ~/ollama.sh && sh ~/ollama.sh > ~/ollama.log 2>&1; tail -3 ~/ollama.log
-pgrep ollama >/dev/null || (nohup ollama serve > ~/ollama-serve.log 2>&1 &)
-sleep 3; ollama pull gemma4:e4b 2>&1 | tail -1; ollama list; free -g | sed -n 2p; tail -3 ~/install.log
+tail -4 ~/install.log; curl -s -o /dev/null -w 'health %{http_code}\n' http://localhost:8000/health/
+free -g | sed -n 2p; ollama list
+cd /workspaces/no-keys-yet && git pull -q origin main; pip install -q fi-instrumentation-otel 2>&1 | tail -1
+time curl -s http://127.0.0.1:11434/v1/chat/completions -H 'content-type: application/json' -d '{"model":"gemma4:e4b","reasoning_effort":"none","messages":[{"role":"user","content":"Say hello in five words."}]}' | head -c 600
