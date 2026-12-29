@@ -91,24 +91,23 @@ def score(name, start, end):
         kept.write_text(json.dumps(made))
     task = call("POST", "/tracer/eval-task/", {"project": made["project"], "name": name, "run_type": "historical", "sampling_rate": 100, "spans_limit": 1000, "row_type": "spans", "filters": {"project_id": made["project"], "observation_type": ["evaluator"], "date_range": [start, end]}, "evals": [made[k] for k in EVALS]}, who)["result"]["id"]
     print("task", task)
-    collect(name, task, who)
+    collect(name, task)
 
 
-def collect(name, task, who=None, still=0, last=-1):
-    """Wait until no new result has come for 20 seconds, then count what passed. The platform's own pass_rate only says that no eval crashed."""
-    who = who or api()
-    while still < 4:
-        time.sleep(5)
-        use = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=100", headers=who)["result"]
-        now = use["stats"]["total_runs"]
-        still, last = (still + 1 if now and now == last else 0), now
-    rows = [{"eval": r["eval_name"], "passed": r["result"] == "Passed", "result": r["result"], "reason": r["reason"], "trace": r["trace_id"], "span": r["span_id"]} for r in use["logs"]["results"]]
-    assert len(rows) == use["stats"]["total_runs"], (len(rows), use["stats"])
-    (HOME / f"scores-{name}.json").write_text(json.dumps({"task": task, "stats": use["stats"], "rows": rows}, indent=1))
-    print(name, use["stats"]["total_runs"], "results,", use["stats"]["error_count"], "errors")
+def collect(name, task, tills=24):
+    """Count what passed, one eval at a time: the platform hands back at most 50 rows, and its own pass_rate only says that no eval crashed."""
+    who, made, rows, tills = api(), json.loads((HOME / ".evals.json").read_text()), [], int(tills)
     for key, (what, _) in EVALS.items():
-        mine = [r for r in rows if r["eval"] == key]
-        print(f"  {sum(r['passed'] for r in mine):3} of {len(mine)}  {key:14} {what}")
+        for _ in range(60):
+            use = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&eval_id={made[key]}&page_size=50", headers=who)["result"]
+            mine = use["logs"]["results"]
+            if len(mine) >= tills:
+                break
+            time.sleep(5)
+        assert len(mine) == tills and use["stats"]["error_count"] == 0, (key, len(mine), use["stats"])
+        rows += [{"eval": key, "passed": r["result"] == "Passed", "reason": r["reason"], "trace": r["trace_id"], "span": r["span_id"]} for r in mine]
+        print(f"{name:8}{sum(r['result'] == 'Passed' for r in mine):3} of {len(mine)}  {key:14} {what}", flush=True)
+    (HOME / f"scores-{name}.json").write_text(json.dumps({"task": task, "rows": rows}, indent=1))
 
 
 if __name__ == "__main__":
