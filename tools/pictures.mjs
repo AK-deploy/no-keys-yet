@@ -1,6 +1,6 @@
 // Opens every screen in a real browser, photographs it, counts the words on it and reports page errors.
 //   npm i playwright && npx playwright install --with-deps chromium
-//   node tools/pictures.mjs https://no-keys-yet.pages.dev pictures [desk|phone] [round|turn|train|board|agent]
+//   node tools/pictures.mjs https://no-keys-yet.pages.dev pictures [desk|phone] [round|turn|clinic|train|board|agent]
 // GPU=vulkan or GPU=gl-egl picks how a machine without a screen draws; the default is software.
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -49,6 +49,14 @@ for (const size of which ? [which] : Object.keys(SIZES)) {
       await p.click("#tray .tools button:not(:disabled):not(.only-phone)");
       await p.waitForTimeout(2000);
       await shot("6-looked");
+    },
+    async clinic(p, shot) {
+      await p.click("#places button >> nth=1");
+      await p.click("text=Your turn");
+      await p.waitForTimeout(3500);
+      await p.click("#tray .tools button:not(:disabled):not(.only-phone)");
+      await p.waitForTimeout(2000);
+      await shot("6-clinic");
     },
     async train(p, shot) {
       await p.click("text=Train one");

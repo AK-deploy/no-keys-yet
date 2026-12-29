@@ -166,6 +166,11 @@ export class Street {
   }
 
   resize() {
+    this.fit();
+    this.frame();
+  }
+
+  fit() {
     const c = this.renderer.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
     const ratio = Math.min(devicePixelRatio, this.most ?? 2) * this.quality;
     this.renderer.setPixelRatio(ratio);
@@ -173,7 +178,6 @@ export class Street {
     this.composer.setPixelRatio(ratio);
     this.composer.setSize(w, h);
     this.camera.aspect = w / h;
-    this.frame();
   }
 
   // Keep all three shops in the picture whatever the window's shape.
@@ -186,7 +190,7 @@ export class Street {
     const d = tall ? Math.max((3 * FLOOR + 4.5) / slope, 3.3 / (slope * a)) : Math.max(8.2, (3 * PITCH + 0.35) / (slope * a));
     const y = tall ? 1.5 * FLOOR - 0.3 : 1.62;
     this.home = { at: new T.Vector3(0, y + (tall ? 0 : 0.13), d), to: new T.Vector3(0, y, 0), fov: 30 };
-    if (!this.held) this.look(this.home, 0);
+    this.look(this.again?.() ?? this.home, 0);
   }
 
   // One shop, filling most of the picture. `low` leaves room underneath it.
@@ -194,10 +198,11 @@ export class Street {
     const a = this.camera.aspect, slope = 2 * Math.tan((30 * Math.PI) / 360), p = shop.group.position;
     const d = Math.max(5.4 + low * 2, (WIDE + (this.tall ? 0.9 : 0.5)) / (slope * a));
     const x = p.x + (this.tall ? 0 : aside), y = p.y + 1.45 - low;
-    return { at: new T.Vector3(x, y + 0.2, d), to: new T.Vector3(x, y, 0) };
+    return { at: new T.Vector3(x, y + 0.2, d), to: new T.Vector3(x, y, 0), again: () => this.close(shop, { aside, low }) };
   }
 
-  look({ at, to, fov = 30 }, seconds = 1.2) {
+  look({ at, to, fov = 30, again }, seconds = 1.2) {
+    this.again = again; // the same view, worked out afresh when the window changes shape
     this.eye = { at: at.clone(), to: to.clone(), fov };
     this.pull = seconds && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 3 / seconds : Infinity;
   }
@@ -297,7 +302,7 @@ export class Street {
       t.samples = 0;
       t.dispose();
     }
-    this.resize();
+    this.fit();
   }
 
   run() {
