@@ -3,5 +3,7 @@
 export LD_LIBRARY_PATH=/usr/lib64-nvidia
 rm -f s.jpg
 node film/take.mjs train
+node film/noises.mjs
 v=film/takes/visit t=film/takes/train
-bash film/sheet.sh s.jpg 1900 3 $v/00110.jpg $v/00380.jpg $v/00500.jpg $v/00790.jpg $v/00860.jpg $v/00950.jpg $(ls $t/*.jpg | awk '{a[NR]=$0} END {for (i=1;i<=6;i++) print a[int(NR*(i-0.4)/6)]}')
+at() { node -e "const m=JSON.parse(require('fs').readFileSync('film/takes/$1/marks.json'));console.log('film/takes/$1/'+String(Math.round((m.$2+($3))*30)).padStart(5,'0')+'.jpg')"; }
+bash film/sheet.sh s.jpg 1900 3 $(at visit offer 1.5) $(at visit working 4) $(at visit done 2) $(at train train -1) $(at train trained 0.5) $(at train done 1.5)

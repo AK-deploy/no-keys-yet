@@ -21,3 +21,16 @@ export const T0 = {
   train: bar(43), trainIn: bar(44), trainOut: bar(49),
   home: bar(49), end: bar(51),
 };
+
+// How each filmed page is cut into the film: real speed for presses and results, faster only for the wait.
+export function cuts(name, m) {
+  const list = name === "visit"
+    ? [{ from: m.offer - 0.1, long: 3.2 }, { from: m.working - 0.3, to: m.count, long: 7 }, { from: m.count, long: 4.4 }]
+    : [{ from: m.train - 2.2, long: 2.2 }, { from: m.train, to: m.trained, long: 2.3 }, { from: m.shift + 1.2, long: 1.8 }, { from: m.done - 1.7, long: 4.4 }];
+  let at = name === "visit" ? T0.visit + 1.4 : T0.train + 1.2;
+  return list.map(({ from, to = from, long }) => {
+    const speed = to > from ? (to - from) / long : 1, piece = { at, end: at + long, from, speed };
+    at += long;
+    return piece;
+  });
+}

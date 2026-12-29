@@ -7,7 +7,7 @@ const name = process.argv[2], SITE = "https://no-keys-yet.pages.dev", dir = `fil
 rmSync(dir, { recursive: true, force: true });
 mkdirSync(dir, { recursive: true });
 const browser = await chromium.launch({ channel: "chromium", args: ["--no-sandbox", "--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan", "--enable-features=Vulkan", "--disable-vulkan-surface"] });
-const page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5 });
+const page = await browser.newPage({ viewport: { width: 1024, height: 576 }, deviceScaleFactor: 1.875 });
 page.on("pageerror", (e) => console.log("!", e.message));
 // this Chrome drops its first graphics context while the card wakes up
 await page.evaluate(async () => {
@@ -22,6 +22,15 @@ await page.evaluate(async () => {
 await page.goto(`${SITE}/?seed=film-9`);
 await page.waitForFunction("window.ready", null, { timeout: 60_000 });
 await page.waitForTimeout(6000);
+// note every noise the page makes, and when
+await page.evaluate(async () => {
+  const { sound } = await import("/sound.js");
+  window.noises = [];
+  for (const k of ["till", "ring", "blip", "print", "keys", "shutter"]) {
+    const make = sound[k].bind(sound);
+    sound[k] = (a) => (noises.push([k, Date.now() / 1000, a ?? null]), make(a));
+  }
+});
 
 const cdp = await page.context().newCDPSession(page), shots = [], marks = {};
 let t0;
@@ -32,7 +41,7 @@ cdp.on("Page.screencastFrame", ({ data, metadata, sessionId }) => {
 });
 const mark = (m) => ((marks[m] = Date.now() / 1000 - t0), console.log(m, marks[m].toFixed(1)));
 await cdp.send("Page.startScreencast", { format: "jpeg", quality: 93, maxWidth: 1920, maxHeight: 1080 });
-await page.mouse.move(640, 200);
+await page.mouse.move(512, 160);
 await page.waitForTimeout(700);
 mark("roll");
 const press = async (what) => {
@@ -80,6 +89,7 @@ for (; n / FPS < marks.end; n++) {
   writeFileSync(`${dir}/${String(n).padStart(5, "0")}.jpg`, shots[k][1]);
 }
 writeFileSync(`${dir}/marks.json`, JSON.stringify(marks));
+writeFileSync(`${dir}/noises.json`, JSON.stringify((await page.evaluate("noises")).map(([k, t, a]) => [k, t - t0, a])));
 console.log(`${shots.length} pictures in ${marks.end.toFixed(1)} s, ${(shots.length / marks.end).toFixed(1)} a second; ${n} frames`);
 await browser.close();
 process.exit(0);
