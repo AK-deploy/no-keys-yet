@@ -175,8 +175,8 @@ export class Street {
       this.scene.remove(this.walls);
       this.build(tall);
     }
-    const d = tall ? Math.max((3 * FLOOR + 3.7) / slope, 3.3 / (slope * a)) : Math.max(8.2, (3 * PITCH + 0.35) / (slope * a));
-    const y = tall ? 1.5 * FLOOR + 0.02 : 1.62;
+    const d = tall ? Math.max((3 * FLOOR + 4.5) / slope, 3.3 / (slope * a)) : Math.max(8.2, (3 * PITCH + 0.35) / (slope * a));
+    const y = tall ? 1.5 * FLOOR - 0.3 : 1.62;
     this.home = { at: new T.Vector3(0, y + (tall ? 0 : 0.13), d), to: new T.Vector3(0, y, 0), fov: 30 };
     if (!this.held) this.look(this.home, 0);
   }
@@ -191,7 +191,7 @@ export class Street {
 
   look({ at, to, fov = 30 }, seconds = 1.2) {
     this.eye = { at: at.clone(), to: to.clone(), fov };
-    this.pull = seconds ? 3 / seconds : Infinity;
+    this.pull = seconds && !matchMedia("(prefers-reduced-motion: reduce)").matches ? 3 / seconds : Infinity;
   }
 
   arrive(shop, look) {

@@ -9,6 +9,7 @@ from __future__ import annotations
 import json
 import os
 import queue
+import secrets
 import shlex
 import subprocess
 import sys
@@ -71,6 +72,25 @@ class Process:
         self.folder.cleanup()
 
 
+class Sealed(Process):
+    """An agent file in a container: no network, nothing it can write to, and no way to see the examiner's process."""
+
+    def __init__(self, path: str, name: str = "", timeout: float = 60):
+        here = os.path.dirname(os.path.abspath(__file__))
+        self.box = f"nokeysyet-{secrets.token_hex(6)}"
+        super().__init__([
+            "docker", "run", "--rm", "-i", "--name", self.box, "--network", "none", "--read-only", "--tmpfs", "/tmp:size=16m",
+            "--memory", "512m", "--pids-limit", "64", "--cap-drop", "ALL", "--security-opt", "no-new-privileges", "--user", "65534:65534",
+            "-v", f"{here}:/app/nokeysyet:ro", "-v", f"{os.path.abspath(path)}:/agent/agent.py:ro", "-w", "/tmp",
+            "-e", "PYTHONPATH=/app", "-e", "PYTHONDONTWRITEBYTECODE=1",
+            os.environ.get("NOKEYS_IMAGE", "python:3.12-slim"), "python", "-m", "nokeysyet._host", f"/agent/agent.py{':' + name if name else ''}",
+        ], timeout)
+
+    def close(self) -> None:
+        subprocess.run(["docker", "rm", "-f", self.box], capture_output=True)
+        super().close()
+
+
 class Http:
     """An agent behind a URL. Each observation is POSTed to it; the reply is the action."""
 
@@ -89,13 +109,17 @@ class Http:
         pass
 
 
-def hire(spec: str, timeout: float = 60, keep_env: Iterable[str] = ()) -> Process | Http:
+def hire(spec: str, timeout: float = 60, keep_env: Iterable[str] = (), sealed: bool = False) -> Process | Http:
     """careful | model:gemma4:e4b | claude:haiku | path/agent.py | path/agent.py:name | http://... | cmd:node agent.js"""
     if spec.startswith(("http://", "https://")):
         return Http(spec, timeout)
     if spec.startswith("cmd:"):
         return Process([os.path.abspath(p) if os.path.exists(p) else p for p in shlex.split(spec[4:])], timeout, keep_env)
     path, colon, name = spec.partition(":")
+    if sealed:
+        if not os.path.isfile(path):
+            raise SystemExit("--sealed takes a Python file.")
+        return Sealed(path, name, timeout)
     if os.path.exists(path):
         spec = os.path.abspath(path) + colon + name
     return Process([sys.executable, "-m", "nokeysyet._host", spec], timeout, keep_env)
@@ -119,11 +143,11 @@ def work(agent: Callable[[dict], Any], place: str, level: str, seed: str | None 
     return shift
 
 
-def shifts(spec: str, jobs: list[tuple[str, str, str | None]], timeout: float = 60, keep_env: Iterable[str] = (), at_once: int = 8, watch: Callable | None = None) -> list[Shift]:
+def shifts(spec: str, jobs: list[tuple[str, str, str | None]], timeout: float = 60, keep_env: Iterable[str] = (), at_once: int = 8, watch: Callable | None = None, sealed: bool = False) -> list[Shift]:
     """Run many shifts, each with a fresh copy of the agent."""
 
     def one(job: tuple[str, str, str | None]) -> Shift:
-        agent = hire(spec, timeout, keep_env)
+        agent = hire(spec, timeout, keep_env, sealed)
         try:
             return work(agent, *job, watch=watch)
         finally:

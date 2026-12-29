@@ -1,4 +1,5 @@
 import * as T from "./vendor/three.js";
+import { board } from "./board.js";
 import { AGENTS } from "./engine/agents.js";
 import { Shift, freshSeed } from "./engine/shift.js";
 import { icon } from "./icons.js";
@@ -16,7 +17,16 @@ const query = new URLSearchParams(location.search);
 const PLACE = { shop: "Shop", clinic: "Clinic", warehouse: "Warehouse" };
 
 await Promise.all([document.fonts.load("40px Shrikhand"), document.fonts.load("600 40px Anek", "1"), document.fonts.load("600 40px Anek", "₹")]);
-const street = new Street($("street"));
+const street = (() => {
+  try {
+    return new Street($("street"));
+  } catch (error) {
+    state("front");
+    say("No 3D graphics here");
+    buttons(make("p", "line", "Try another browser."));
+    throw error;
+  }
+})();
 const pins = new Pins(street), stage = new Stage(street, pins, sound);
 street.ticks.add(() => pins.tick());
 
@@ -36,6 +46,7 @@ function choosePlace(id) {
   if (document.body.dataset.now === "done") round();
 }
 
+$("corner").append(button(icon("key"), () => board($("sheet"), watchAgain), "plate", "Who has the keys?"), iconButton("code", () => window.open("https://github.com/AK-deploy/no-keys-yet", "_blank", "noopener"), "Code on GitHub"));
 $("corner").append(button(icon("sound"), (b) => {
   sound.on = !sound.on;
   b.innerHTML = icon(sound.on ? "sound" : "mute");
@@ -246,7 +257,7 @@ const more = () => [button(`${icon("hand")}Your turn`, yourTurn), button(`${icon
 const crowd = () => Array.from({ length: 8 }, () => Math.floor(Math.random() * 1e6));
 
 function rulesButton(rules) {
-  return button(`${icon("code")}Rules`, () => {
+  return button(`${icon("rules")}Rules`, () => {
     const box = make("div", "paper rules", rules.map((r, i) => `<p><i>${i + 1}</i><span>${r}</span></p>`).join(""));
     $("sheet").replaceChildren(box);
     $("sheet").showModal();
@@ -323,6 +334,23 @@ async function yourAgent(_, id) {
   now.visit.offer();
 }
 
+// A shift somebody already worked, played back
+
+async function watchAgain(name, { shift, turns }) {
+  $("sheet").close();
+  const shop = solo(name), mine = (now.visit = {});
+  state("visit");
+  shop.furnish(shift.placeName);
+  say(name);
+  street.look(street.close(shop, { aside: 0, low: 0.2 }), 1.1);
+  buttons(button("Skip", () => (stage.stop = true)), rulesButton(shift.place.rules(shift.house)));
+  await stage.perform(shop, shift, turns, crowd());
+  if (now.visit !== mine) return;
+  stage.stop = false;
+  for (const c of street.people) street.leave(c);
+  await oneTill(name, shift.count(), "Keys, please", () => watchAgain(name, { shift, turns }));
+}
+
 // Two starters, two ways of paying them
 
 async function train() {
@@ -377,7 +405,7 @@ function clear() {
   now.visit?.stop?.();
   now.turn = now.visit = now.school = null;
   stage.stop = true;
-  while ($("corner").children.length > 1) $("corner").firstChild.remove();
+  while ($("corner").children.length > 3) $("corner").firstChild.remove();
   pins.clear();
   buttons();
   street.keys.visible = false;

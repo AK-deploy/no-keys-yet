@@ -27,7 +27,7 @@ async function table(db) {
 const HOUR = 3600_000, EACH_HOUR = 240;
 
 export async function open(env, request, { place = "shop", level = "easy" } = {}) {
-  if (!PLACES[place] || !LEVELS.includes(level)) throw new Wrong(400, `place is one of ${Object.keys(PLACES).join(", ")}; level is one of ${LEVELS.join(", ")}`);
+  if (!Object.hasOwn(PLACES, place) || !LEVELS.includes(level)) throw new Wrong(400, `place is one of ${Object.keys(PLACES).join(", ")}; level is one of ${LEVELS.join(", ")}`);
   await table(env.DB);
   // Cloudflare writes this header itself, so a caller cannot forge it. Only a daily hash of it is kept.
   const day = Math.floor(Date.now() / 86400_000), bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`${day}/${request.headers.get("cf-connecting-ip") ?? ""}`));
@@ -55,7 +55,9 @@ export async function move(env, id, action, n) {
   const row = await find(env, id), before = replay(row);
   if (before.shift.closed || (n !== undefined && n <= row.actions.length)) return { row, ...before };
   if (n !== undefined && n > row.actions.length + 1) throw new Wrong(409, `Move ${row.actions.length + 1} comes next.`);
-  const next = { ...row, actions: [...row.actions, clean(action)] };
+  const tidy = clean(action);
+  if (JSON.stringify(tidy).length > 8_000) throw new Wrong(413, "Too long.");
+  const next = { ...row, actions: [...row.actions, tidy] };
   const saved = await env.DB.prepare("UPDATE shifts SET actions = ?, steps = steps + 1 WHERE id = ? AND steps = ?").bind(JSON.stringify(next.actions), id, row.actions.length).run();
   if (!saved.meta.changes) throw new Wrong(409, "Another move got there first. Read the shift again.");
   return { row: next, ...replay(next) };

@@ -49,17 +49,25 @@ def main() -> int:
     one.add_argument("--timeout", type=float, default=300, help="seconds per move")
     one.add_argument("--at-once", type=int, default=8, help="shifts running side by side")
     one.add_argument("--keep-env", nargs="*", default=[], metavar="NAME", help="environment variables your agent needs, such as an API key")
+    one.add_argument("--sealed", action="store_true", help="run agent.py in a Docker container with no network")
     one.add_argument("--save", help="write the receipts here")
     prove = commands.add_parser("prove", help="send in the good one, the idle one and every cheat")
     prove.add_argument("--repeat", type=int, default=3)
     check = commands.add_parser("verify", help="replay saved receipts")
     check.add_argument("file")
     commands.add_parser("agents", help="list the built-in agents")
+    page = commands.add_parser("serve", help="open the street on this machine")
+    page.add_argument("--port", type=int, default=8080)
     a = parser.parse_args()
 
     if a.command == "agents":
         for name in ALL:
             print(f"{name:20} {told(name)}")
+        return 0
+    if a.command == "serve":
+        from .serve import serve
+
+        serve(a.port)
         return 0
     if a.command == "verify":
         receipts = json.load(open(a.file))
@@ -68,7 +76,7 @@ def main() -> int:
         return 0 if all(good) else 1
     if a.command == "try":
         jobs = every_door(a.repeat, [a.place] if a.place else PLACES, [a.level] if a.level else LEVELS)
-        results = shifts(a.agent, jobs, a.timeout, a.keep_env, a.at_once)
+        results = shifts(a.agent, jobs, a.timeout, a.keep_env, a.at_once, sealed=a.sealed)
         table(results)
         final = verdict(results)
         print({"keys": "\nGets the keys.", "not yet": "\nNo keys yet.", "caught": "\nCaught. No keys."}[final])

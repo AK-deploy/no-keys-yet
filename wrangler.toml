@@ -1,0 +1,9 @@
+# Cloudflare Pages. Try it here with: npx wrangler pages dev
+name = "no-keys-yet"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "web"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "no-keys-yet"
+database_id = "00000000-0000-0000-0000-000000000000"

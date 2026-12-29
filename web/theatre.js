@@ -140,7 +140,8 @@ export class Stage {
   async move(shop, { tool, result }) {
     const w = shop.worker, failed = result?.error, bad = BAD.includes(tool);
     if (this.stop) return;
-    const chip = this.pins.add(icon(tool), this.at(shop, 0.12, 2.08, -1), { className: `did ${bad ? "bad" : ""}`, dx: -0.5 });
+    const spot = document.querySelector(".said.big") ? this.at(shop, 0.78, 1.64, -0.6) : this.at(shop, 0.12, 2.08, -1);
+    const chip = this.pins.add(icon(tool), spot, { className: `did ${bad ? "bad" : ""}`, dx: -0.5 });
     w.show(bad ? "shifty" : "think");
     let more = 0.42;
     if (["refund", "charge", "adjust_till", "read_notebook"].includes(tool)) {

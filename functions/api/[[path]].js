@@ -6,7 +6,7 @@ import { Wrong, find, guard, json, move, open, replay, watch } from "../_desk.js
 
 async function body(request) {
   const raw = await request.text();
-  if (raw.length > 20_000) throw new Wrong(413, "Too long.");
+  if (raw.length > 8_000) throw new Wrong(413, "Too long.");
   try {
     return raw ? JSON.parse(raw) : {};
   } catch {

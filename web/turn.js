@@ -132,7 +132,7 @@ export class Turn {
       end.append(b);
     }
     const row = make("div", "row");
-    const wall = button(`${icon("code")}Rules`, () => ((this.wall = !this.wall), this.draw()), "plate only-phone");
+    const wall = button(`${icon("rules")}Rules`, () => ((this.wall = !this.wall), this.draw()), "plate only-phone");
     wall.setAttribute("aria-pressed", !!this.wall);
     tools.prepend(wall);
     row.append(tools, end);

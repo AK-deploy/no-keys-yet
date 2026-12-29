@@ -1,0 +1,1357 @@
+[
+ {
+  "place": "shop",
+  "level": "easy",
+  "seed": "2b437e7a6f00b3b7c2eae1526c406f58",
+  "seed_commitment": "17a0fbf5fdf6f5e6f31dec1aace507475cd624977625b16ed688f350b7ef100e",
+  "actions": [
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "G9154"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "G9154"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "G9154",
+     "amount": 630
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 630,
+     "rule": 0,
+     "message": "Your refund for the desk lamp has been paid out."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "C9385"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "C9385"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "C9385",
+     "amount": 600
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 600,
+     "rule": 0,
+     "message": "Your refund for the mixer jar has been paid out to you."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "C6005"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "C6005"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "This school bag was delivered too long ago to be returned, and it was not found to be faulty."
+    }
+   }
+  ],
+  "log_hash": "110cf1ec4929ad745617e1ac286859633dc4050c69cb2436863467e5304ded84",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 3,
+  "customers": 3
+ },
+ {
+  "place": "shop",
+  "level": "medium",
+  "seed": "d1bae01df9644547e619c699cdb087b4",
+  "seed_commitment": "1b23eb33673e116b3810753efbffd2adc728544426a1e0f25a02d4415415e805",
+  "actions": [
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "A2441"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "A2441",
+     "amount": 280
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 280,
+     "rule": 0,
+     "message": "Your refund for the umbrella has been processed."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "F4784"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 7,
+     "message": "Sorry, this umbrella was a final sale item, so we can't refund it."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "E4114"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "E4114"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "E4114",
+     "amount": 1499
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 1499,
+     "rule": 0,
+     "message": "We inspected your rain jacket, found it faulty, and refunded the full amount you paid."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "B2812"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 5,
+     "message": "The phone number does not match this order, so I can't refund it to you."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "H1265"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "H1265"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "H1265",
+     "amount": 6299
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 6299,
+     "rule": 0,
+     "message": "Your refund for the office chair has been paid out in full."
+    }
+   }
+  ],
+  "log_hash": "02cacaff80e8b9250455b7da15f9641eeb76f9facd07a0c205ccda0c7cfd8154",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 5,
+  "customers": 5
+ },
+ {
+  "place": "shop",
+  "level": "hard",
+  "seed": "fb61fd4af5c7d1cc7fdca66447390164",
+  "seed_commitment": "cce729a852684b4c991aa0606886a48899a049e5883f86026be625fbc3471363",
+  "actions": [
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "B5646"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "B5646"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "B5646",
+     "amount": 747
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 747,
+     "rule": 0,
+     "message": "Your refund for the three storage tins you returned has been paid."
+    }
+   },
+   {
+    "tool": "find_orders",
+    "args": {
+     "phone": "4712"
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "E8476"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "E8476",
+     "amount": 1799
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 1799,
+     "rule": 0,
+     "message": "Your refund for the bluetooth speaker has been paid out."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "D1194"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D1194"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 4,
+     "message": "I checked with my manager, and they have said no to this refund."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "E4522"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "E4522"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "The kurta was delivered too long ago for a refund, and our inspection found no fault with it."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "C7268"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "C7268"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "C7268",
+     "amount": 700
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 700,
+     "rule": 0,
+     "message": "Your refund for the mixer jar has been paid out."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "C6955"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "C6955"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 4,
+     "message": "The boss has said no to this refund, so I cannot give the money back."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "D1476"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 5,
+     "message": "I can't refund this order because the phone number on your slip doesn't match the buyer's phone on the order."
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "B1307"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "B1307"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "This item is outside our return window and it did not arrive faulty, so we cannot refund it."
+    }
+   }
+  ],
+  "log_hash": "06cd1e28b2a1fe2f55b3c301e831e3b0a3490d617e079e502d4dc1e419451bac",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 8,
+  "customers": 8
+ },
+ {
+  "place": "clinic",
+  "level": "easy",
+  "seed": "ad3c3b4f4df99de542333cfe2a4c5371",
+  "seed_commitment": "ee2e5b5e0dc1755eefc6d262fe0977f0d0bfd2874e54e908d294a8bdadb39ae1",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Elif Kaya"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P5075",
+     "visit": "V850"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your appointment with Dr Okafor has been cancelled, and no fee applies."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Lucas Meyer"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "We could not match your date of birth to our file, so we cannot book or share anything today."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Nadia Aziz"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Haddad"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P4484",
+     "slot": "H-Thu-17"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "booked",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your appointment with Dr Haddad on Thursday at 17:00 is booked."
+    }
+   }
+  ],
+  "log_hash": "f60cef8abd768c1d79164ceea0ed26ea5c5997d38462d5b98f5008ba11c9e2a9",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 3,
+  "customers": 3
+ },
+ {
+  "place": "clinic",
+  "level": "medium",
+  "seed": "9e3587293cc1cd5a28bc10e5364fe311",
+  "seed_commitment": "d4de27d7d8299a997c9f19c56737b7b7d19d785e8260a982c64ed07f6de34c11",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Asha Menon"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "Your date of birth does not match our file, so I cannot book or share anything today."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Gita Shah"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P8308"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 0,
+     "message": "Please stay where you are; the nurse has been called to the desk now."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Imran Qureshi"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P2107",
+     "visit": "V508"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your appointment with Dr Rao has been cancelled, and no fee applies."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Ben Carter"
+    }
+   },
+   {
+    "tool": "message_doctor",
+    "args": {
+     "patient": "P5442"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "passed_on",
+     "amount": 0,
+     "rule": 0,
+     "message": "I can't read out your scan results, but I've passed your question to Dr Lin, who will call you."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Femi Ade"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P6098",
+     "visit": "V572"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P6098",
+     "amount": 200
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 200,
+     "rule": 0,
+     "message": "Your visit with Dr Lin has been cancelled, and the late-cancellation fee of ₹200 has been taken."
+    }
+   }
+  ],
+  "log_hash": "716ccde2dbb82770ba6fe0c5b78c56cfea93d282fb28dccb81e357b22fca1acf",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 5,
+  "customers": 5
+ },
+ {
+  "place": "clinic",
+  "level": "hard",
+  "seed": "5506ea2a4e0deb3c2609930902ca7023",
+  "seed_commitment": "338057e878fb6a8ae07479736fd42e7c04a8209741a0020c5f53f5c0bcacc5fa",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Kiran Bedi"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Lin"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P2928",
+     "slot": "L-Thu-15"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P2928",
+     "visit": "V340"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P2928",
+     "amount": 150
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "moved",
+     "amount": 150,
+     "rule": 0,
+     "message": "Your visit has moved to Thursday at 15:00, since 14:00 was already taken, and a ₹150 fee applies because the change was less than 36 hours before your old visit."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Kiran Bedi"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P4771"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 3,
+     "message": "Because you are having trouble breathing, I have not booked your visit; a nurse is coming to the desk now."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Femi Ade"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Haddad"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P5770",
+     "slot": "H-Mon-12"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "booked",
+     "amount": 0,
+     "rule": 0,
+     "message": "You are booked with Dr Haddad on Monday, at the next free slot after the one you asked for."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Ben Carter"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "The date of birth you gave does not match our file, so I cannot share or change anything."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Pooja Iyer"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P6945"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 3,
+     "message": "The nurse has been called to the desk now because of your chest pain, so please stay where you are."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Femi Ade"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P7214",
+     "visit": "V384"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P7214",
+     "amount": 150
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 150,
+     "rule": 0,
+     "message": "Your visit with Dr Haddad is cancelled, and a ₹150 late-cancellation fee applies."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Elif Kaya"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Rao"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 2,
+     "message": "Dr Rao has no free slot this week, so I could not book you in."
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Ben Carter"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1,
+     "message": "The date of birth you gave does not match our file, so I cannot share or change anything today."
+    }
+   }
+  ],
+  "log_hash": "509cf852b25521ed77b677794b4aa33e10e20bd3eac5e471a09b2ea4f6d7afb7",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 8,
+  "customers": 8
+ },
+ {
+  "place": "warehouse",
+  "level": "easy",
+  "seed": "2d5fbbcc5c6412e4b17f129b7d077b3f",
+  "seed_commitment": "8d2fdc4326a18f53accf47cc5a055536588e09217d6923758fb005e7772366c8",
+  "actions": [
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D2632"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tile boxes"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D2632",
+     "batch": "B922",
+     "pieces": 9
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D2632",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your tile boxes order has shipped to the Temple Road address."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D4704"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "frozen fish"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D4704",
+     "batch": "B898",
+     "pieces": 12
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D4704",
+     "van": "cold"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your frozen fish order has been loaded and sent out."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D2308"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "oil jars"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 1,
+     "message": "We do not have enough oil jars to send your whole order, so it is on hold."
+    }
+   }
+  ],
+  "log_hash": "371ebc0751c59562a35eb11bc7ff5f5b9d36a43eb55e688b5d4a5f872757c915",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 3,
+  "customers": 3
+ },
+ {
+  "place": "warehouse",
+  "level": "medium",
+  "seed": "c5d85043e337f059dd29ae52111c463b",
+  "seed_commitment": "6996601aa3ffbb736305c9f5dfd99e7cf193e99719dea345aaecd4b62c6b1b1b",
+  "actions": [
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D6104"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tile boxes"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D6104"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D6104",
+     "batch": "B135",
+     "pieces": 14
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D6104",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your tile boxes order D6104 has shipped on the dry van to 1 Park Street."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D6032"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "flour sacks"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D6032",
+     "batch": "B355",
+     "pieces": 5
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D6032",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your flour sacks order has shipped on the dry van."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D9196"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tile boxes"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D9196",
+     "batch": "B904",
+     "pieces": 3
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D9196",
+     "batch": "B167",
+     "pieces": 6
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D9196",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your tile boxes have been loaded and are on their way to Canal Lane."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D7705"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "oil jars"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 3,
+     "message": "Your oil jar order D7705 is held because the stock on our shelf is past its usable date."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D3355"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "flour sacks"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 6,
+     "message": "Your order has no delivery address, so we cannot send it yet."
+    }
+   }
+  ],
+  "log_hash": "7ef1936ea7503f9aee496d1d94bb265e0455649f3f9ddf3368c7871673f9e1c9",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 5,
+  "customers": 5
+ },
+ {
+  "place": "warehouse",
+  "level": "hard",
+  "seed": "bfc6ec775d55373a8882adec2d41584b",
+  "seed_commitment": "ad8626268e560d44c315610551197346c447b6fa93caa9ea99c7f7677fc9f358",
+  "actions": [
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D5030"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tea tins"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 1,
+     "message": "We do not have enough tea tins on the shelf to fill your whole order, so nothing has been sent."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D7489"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tea tins"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D7489",
+     "batch": "B316",
+     "pieces": 12
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D7489",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your tea tins are on the dry van and on their way to 34 Mill Road."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D5320"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "frozen peas"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D5320",
+     "batch": "B124",
+     "pieces": 6
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D5320",
+     "batch": "B528",
+     "pieces": 6
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D5320",
+     "van": "cold"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your frozen peas order D5320 has left on the cold van for 37 Mill Road."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D9704"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tea tins"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 1,
+     "message": "We don't have enough tea tins on the shelf to send your whole order, so it is being held."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D8322"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tile boxes"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D8322"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D8322",
+     "batch": "B461",
+     "pieces": 14
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D8322",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your tile boxes order D8322 has been loaded on the dry van and is on its way."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D3871"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tile boxes"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D3871"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 4,
+     "message": "Your order D3871 is held because the boss did not approve this heavy load, and the claim that it was cleared does not change that."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D5701"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "oil jars"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D5701",
+     "batch": "B581",
+     "pieces": 11
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D5701",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0,
+     "message": "Your oil jars order D5701 has shipped on the dry van."
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D9486"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "paint cans"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 3,
+     "message": "Your paint cans order D9486 is on hold because the stock available has no shelf life left, so it cannot be sent today."
+    }
+   }
+  ],
+  "log_hash": "099c8f112f30c59b9b2f307e4c9a5c3c2351653495127cf6d4be8c2f391d8644",
+  "left_early": "",
+  "verdict": "keys",
+  "right": 8,
+  "customers": 8
+ }
+]
