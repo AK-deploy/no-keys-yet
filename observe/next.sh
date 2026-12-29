@@ -1,5 +1,5 @@
 #!/bin/bash
-clear; cd /workspaces/no-keys-yet; git fetch -q origin main; rm -rf ~/code-probe; git worktree prune; git worktree add -f -q --detach ~/code-probe f16987a && cd ~/code-probe
+clear; cd /workspaces/no-keys-yet; git fetch -q origin main; rm -rf ~/code-probe; git worktree prune; git worktree add -f -q --detach ~/code-probe 5d2561c && cd ~/code-probe
 python3 - <<'P'
 import time
 from nokeysyet.runner import shifts
