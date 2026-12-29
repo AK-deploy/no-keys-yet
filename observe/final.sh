@@ -5,6 +5,8 @@ Q=~/queue-observe OLD=e0fff55 NEW=$1; mkdir -p ~/out ~/cut-off
 curl -s localhost:11434/api/tags > /dev/null || { setsid nohup ollama serve > ~/ollama.log 2>&1 & sleep 5; }
 until curl -s -m 900 localhost:11434/api/generate -d '{"model":"gemma4:e4b","prompt":"Say ready","stream":false,"keep_alive":"10h"}' | grep -q '"done":true'; do sleep 5; done
 until curl -s -m 5 localhost:8000/health/ > /dev/null; do sleep 5; done
+pkill -f steady.py; setsid nohup python3 $Q/steady.py > ~/steady.log 2>&1 &
+export OPENAI_BASE_URL=http://127.0.0.1:11500/v1; sleep 1
 echo "ready $(date -u +%T)"
 one() {
   if [ -f ~/$1.whole ]; then echo "== $1 kept"; else
