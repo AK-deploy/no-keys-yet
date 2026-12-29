@@ -362,7 +362,7 @@ async function page(shop, name, from, to) {
   map.colorSpace = T.SRGBColorSpace;
   map.generateMipmaps = false;
   map.minFilter = T.LinearFilter;
-  const m = new T.Mesh(new T.PlaneGeometry(PAGE.w, PAGE.h), new T.MeshBasicMaterial({ map, toneMapped: false, clippingPlanes: [plane] }));
+  const m = new T.Mesh(new T.PlaneGeometry(PAGE.w, PAGE.h), new T.MeshBasicMaterial({ map, toneMapped: false, clippingPlanes: [plane], depthTest: false, depthWrite: false }));
   m.position.set(x, PAGE.y, 0.0);
   m.visible = false;
   glass.add(m);
@@ -606,7 +606,12 @@ cam(T0.keys + 1.7, X(1) + 0.4, 1.8, 4.6, X(1) + 0.15, 1.72, { tz: -0.6 });
 cam(T0.askClinic - 0.2, X(3.35), 1.95, 9.3, X(3.4), 2.3);
 cam(T0.askVan + 1.6, X(3.6), 1.95, 9.1, X(3.6), 2.3);
 cam(T0.visit + 0.2, X(4.95), 1.95, 9.2, X(5), 2.3);
-cam(T0.visitIn + 1, X(5), PAGE.y, near, X(5), PAGE.y, { blur: 0 });
+{ // first the link itself, then the whole page
+  const zoom = 0.72, x = X(5) - PAGE.w * (1 - zoom) / 2, y = PAGE.y - PAGE.h * (1 - zoom) / 2;
+  cam(T0.visitIn + 0.7, x, y, near * zoom, x, y, { blur: 0 });
+  cam(T0.visitIn + 2.2, x, y, near * zoom, x, y, { blur: 0 });
+}
+cam(T0.visitIn + 2.9, X(5), PAGE.y, near, X(5), PAGE.y, { blur: 0 });
 cam(T0.visitOut - SLAM, X(5), PAGE.y, near, X(5), PAGE.y, { blur: 0 });
 cam(T0.sign3 - 0.1, X(6.9), 1.95, 9.4, X(7), 2.3);
 cam(T0.slams[0] - 0.7, X(7.1), 1.95, 9.2, X(7.05), 2.3);
