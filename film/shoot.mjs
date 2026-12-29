@@ -27,7 +27,7 @@ const server = createServer((q, r) => {
   }
 }).listen(0);
 const port = server.address().port;
-const browser = await chromium.launch({ channel: "chromium", args: ["--no-sandbox", "--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan", "--enable-features=Vulkan", "--disable-vulkan-surface"] });
+const browser = await chromium.launch({ channel: "chromium", args: ["--no-sandbox", "--ignore-gpu-blocklist", "--enable-gpu", "--use-angle=vulkan", "--enable-features=Vulkan", "--disable-vulkan-surface", ...(process.env.FLAGS ?? "--disable-accelerated-2d-canvas --force-gpu-mem-available-mb=12000 --disable-gpu-watchdog").split(" ").filter(Boolean)] });
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
 page.on("pageerror", (e) => console.log("!", e.message, e.stack?.split("\n")[1]));
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && !m.text().includes("404") && console.log("!", m.text().slice(0, 400)));
