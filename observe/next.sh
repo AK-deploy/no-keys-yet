@@ -1,11 +1,13 @@
 #!/bin/bash
-cd /workspaces/no-keys-yet && git pull -q origin main
-pgrep -af observe/shifts.py | head -2; cat ~/before.start ~/before.txt ~/before.end 2>/dev/null | cut -c1-240
+cd /workspaces/no-keys-yet; . ~/.fagi.env
+tail -2 ~/pw.log; ls ~/.cache/ms-playwright
 python3 - <<'P'
-import json, os
-p = os.path.expanduser("~/before.json")
-if os.path.exists(p):
-    for r in json.load(open(p)):
-        print("==", r["place"], r["level"], r["verdict"], r["right"], "/", r["customers"])
-        for a in r["actions"]: print("  ", a["tool"], json.dumps(a["args"]))
+import json, os, urllib.request
+h = {"X-Api-Key": os.environ["FI_API_KEY"], "X-Secret-Key": os.environ["FI_SECRET_KEY"]}
+def get(p):
+    return json.load(urllib.request.urlopen(urllib.request.Request("http://localhost:8000" + p, headers=h)))
+rows = get("/tracer/project/list_projects/?project_type=observe")["result"]["table"]
+pid = next(r["id"] for r in rows if r["name"] == "no-keys-yet"); print("project", pid)
+r = get(f"/tracer/observation-span/list_spans_observe/?project_id={pid}&page_size=12")["result"]
+print(json.dumps(r)[:1500])
 P
