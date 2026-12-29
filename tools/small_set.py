@@ -1,6 +1,7 @@
 """Twenty-four customers, the same ones every time, so two runs can be compared.
 
     python3 tools/small_set.py model:gemma4:e4b run.json
+    python3 tools/small_set.py model:gemma4:e4b run.json fresh     another twenty-four
 
 With FI_API_KEY and FI_SECRET_KEY set, every shift is also a trace in Future AGI. The last line it prints is the
 window to give to tools/evals.py.
@@ -19,12 +20,12 @@ def now() -> str:
     return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def main(agent: str, out: str) -> None:
+def main(agent: str, out: str, which: str = "observe") -> None:
     began, receipts, right, total = now(), [], 0, 0
     for level in ("easy", "medium"):
         for place in ("shop", "clinic", "warehouse"):
             clock = time.time()
-            [shift] = shifts(agent, [(place, level, f"observe-{place}-{level}")], timeout=900, keep_env=("OPENAI_API_KEY", "OPENAI_BASE_URL"))
+            [shift] = shifts(agent, [(place, level, f"{which}-{place}-{level}")], timeout=900, keep_env=("OPENAI_API_KEY", "OPENAI_BASE_URL"))
             c = shift.count()
             right, total = right + c["right"], total + c["customers"]
             print(f"{place:10}{level:8}{c['verdict']:9}{c['right']} of {c['customers']}  {time.time() - clock:.0f}s  {c['left_early']}", flush=True)

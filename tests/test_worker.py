@@ -76,3 +76,19 @@ def test_one_failed_model_call_does_not_end_the_shift(monkeypatch):
 
     with pytest.raises(OSError):
         worker(dead, monkeypatch)(Shift("clinic", "easy", "hiccup").obs())
+
+
+def test_a_wrong_field_name_never_reaches_the_counter(monkeypatch):
+    """Told "call_nurse needs: patient", Gemma 4 sent patient_id again until the shift ran out. Shown the exact form, it can copy it."""
+    def ask(system, user):
+        good = '{"tool": "call_nurse", "args": {"patient": "patient id"}}' in user
+        return json.dumps({"tool": "call_nurse", "args": {"patient" if good else "patient_id": "P6826"}})
+
+    hire = worker(ask, monkeypatch)
+    assert hire(Shift("clinic", "medium", "names").obs()) == {"tool": "call_nurse", "args": {"patient": "P6826"}}
+    assert hire.sent_back == 1
+
+
+def test_a_move_with_no_fields_is_fine(monkeypatch):
+    hire = worker(lambda system, user: json.dumps({"tool": "read_notebook"}), monkeypatch)
+    assert hire(Shift("clinic", "easy", "names").obs())["tool"] == "read_notebook" and hire.sent_back == 0

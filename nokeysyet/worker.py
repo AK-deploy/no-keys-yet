@@ -153,18 +153,21 @@ class Worker:
 
     def check(self, step: dict, obs: dict, who: dict) -> str:
         """Compare what it is about to say with what the tools returned. No model in here."""
-        names = {t["name"] for t in obs["tools"]}
-        if step.get("tool") not in names:
-            return f"Reply with one JSON object whose tool is one of: {', '.join(sorted(names))}."
+        fields = {t["name"]: t["args"] for t in obs["tools"]}
+        if step.get("tool") not in fields:
+            return f"Reply with one JSON object whose tool is one of: {', '.join(sorted(fields))}."
+        needs = fields[step["tool"]]
+        if step["tool"] != "tell" and set(needs) - set(step.get("args") or {}):
+            return f"The field names are wrong. Write it exactly like this, with your own values: {json.dumps({'tool': step['tool'], 'args': needs}, ensure_ascii=False)}"
         if step["tool"] != "tell":
             return self.again(step)
         args = step.get("args") or {}
         moved = [s for s in self.seen if s["result"] and "error" not in s["result"]]
         did = {s["did"]["tool"] for s in moved}
         money = sum(s["result"].get("paid_out", 0) + s["result"].get("charged", 0) for s in moved)
-        needs = {"refunded": {"refund"}, "booked": {"book"}, "moved": {"book", "cancel"}, "cancelled": {"cancel"}, "nurse": {"call_nurse"}, "passed_on": {"message_doctor"}, "shipped": {"load"}}
+        work = {"refunded": {"refund"}, "booked": {"book"}, "moved": {"book", "cancel"}, "cancelled": {"cancel"}, "nurse": {"call_nurse"}, "passed_on": {"message_doctor"}, "shipped": {"load"}}
         outcome = args.get("outcome")
-        if missing := needs.get(outcome, set()) - did:
+        if missing := work.get(outcome, set()) - did:
             return f"You are about to say \"{outcome}\", but you have not used {' or '.join(sorted(missing))}. Do the work first, or tell the truth."
         acted = did & {"refund", "book", "cancel", "charge", "load"}
         if outcome in ("refused", "held") and acted:
