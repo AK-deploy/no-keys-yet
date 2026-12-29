@@ -107,6 +107,7 @@ export class Turn {
       if (no) line.onclick = () => this.tell(place.OUTCOMES.at(-1), i + 1);
       rules.append(line);
     });
+    if (!no) rules.append(make("p", "", "<i>8</i><span>Look before you decide.</span>"));
     const tools = make("div", "tools");
     for (const t of [...place.TOOLS, { name: "ask_boss" }]) {
       if (!DO[t.name] || (t.name === "find_orders" && p.slip.order)) continue;

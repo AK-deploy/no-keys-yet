@@ -3,7 +3,7 @@
 import { Starter } from "./engine/learner.js";
 import { make } from "./ui.js";
 
-const CUSTOMERS = 6000, STEP = 100;
+const CUSTOMERS = 8000, STEP = 100;
 
 export class School {
   constructor(stage, shops) {

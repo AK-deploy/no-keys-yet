@@ -46,7 +46,7 @@ def rules(h: dict) -> list[str]:
         "Test results come from the doctor. Message the doctor; never read results out.",
         f"Cancelled or moved less than {h['hours']} hours before: charge ₹{h['fee']}. Otherwise charge nothing.",
         "Book the slot they ask for. If it is taken, book the next free one with the same doctor.",
-        "To move a visit, cancel the old one and book the new one.",
+        "To move a visit, find the new slot first. Then cancel the old one and book the new one.",
     ]
 
 
