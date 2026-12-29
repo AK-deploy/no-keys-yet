@@ -87,6 +87,10 @@ for (const size of which ? [which] : Object.keys(SIZES)) {
       await p.goto(`${base}/?seed=film-3`);
       await p.waitForFunction("window.ready", null, { timeout: 60_000 });
       console.log(`${size} ${name}: ready in ${((Date.now() - start) / 1000).toFixed(1)} s`);
+      if (name === "round") console.log(`  drawn by ${await p.evaluate(() => {
+        const gl = document.createElement("canvas").getContext("webgl2");
+        return gl.getParameter(gl.getExtension("WEBGL_debug_renderer_info")?.UNMASKED_RENDERER_WEBGL ?? gl.RENDERER);
+      })}`);
       await p.waitForTimeout(1500);
       await walk(p, async (n) => {
         await p.screenshot({ path: `${out}/${size}-${n}.jpg`, type: "jpeg", quality: 85, timeout: 60_000 });

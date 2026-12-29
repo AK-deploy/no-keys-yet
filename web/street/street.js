@@ -6,6 +6,14 @@ import { Customer, mesh } from "./people.js";
 import { PITCH, STEP, Shop, TALL, WIDE } from "./shop.js";
 
 const FLOOR = 3.42;
+const BEAT = 0.05;
+
+// What to give up, in order, when a computer cannot keep up.
+const LIGHTER = [
+  { ratio: 1, shade: 2048 },
+  { ratio: 0.75, shade: 1024 },
+  { ratio: 0.5, shade: 512, plain: true },
+];
 
 const std = (color, roughness = 0.8, more) => new T.MeshStandardMaterial({ color, roughness, ...more });
 
@@ -159,7 +167,7 @@ export class Street {
 
   resize() {
     const c = this.renderer.domElement, w = c.clientWidth || innerWidth, h = c.clientHeight || innerHeight;
-    const ratio = Math.min(devicePixelRatio, 2) * this.quality;
+    const ratio = Math.min(devicePixelRatio, this.most ?? 2) * this.quality;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.composer.setPixelRatio(ratio);
@@ -267,9 +275,40 @@ export class Street {
     this.composer.render();
   }
 
+  // Too slow to look alive? Draw less in every frame.
+  pace(ms) {
+    if (ms > 2500 || !LIGHTER.length) return; // the tab was asleep
+    const p = (this.felt ??= { frames: -4, ms: 0 });
+    if (++p.frames <= 0) return;
+    p.ms += ms;
+    if (p.frames < 3 || (p.frames < 24 && p.ms < 1500)) return;
+    this.felt = null;
+    if (p.ms / p.frames > 45) this.lighten(LIGHTER.shift());
+  }
+
+  lighten({ ratio, shade, plain }) {
+    this.most = ratio;
+    this.ao.enabled = false;
+    const { shadow } = this.sun;
+    shadow.mapSize.set(shade, shade);
+    shadow.map?.dispose();
+    shadow.map = null;
+    if (plain) for (const t of [this.composer.renderTarget1, this.composer.renderTarget2]) {
+      t.samples = 0;
+      t.dispose();
+    }
+    this.resize();
+  }
+
   run() {
-    this.renderer.setAnimationLoop(() => {
-      this.step(Math.min(0.05, this.clock.getDelta()));
+    let last = 0, skip = false;
+    this.renderer.setAnimationLoop((now) => {
+      if (last) this.pace(now - last);
+      last = now;
+      // Nobody walking and the camera at rest: half the frames will do.
+      skip = !skip && !this.people.size && this.view.at.distanceTo(this.eye.at) < 0.004;
+      if (skip) return;
+      for (let left = Math.min(0.6, this.clock.getDelta()); left > 0; left -= BEAT) this.step(Math.min(BEAT, left));
       this.draw();
     });
   }

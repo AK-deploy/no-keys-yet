@@ -45,10 +45,10 @@ export function clouds(size, { cells = 4, layers = 5, contrast = 1 } = {}) {
   }
   return canvas(size, size, (g) => {
     const image = g.createImageData(size, size);
-    out.forEach((v, i) => {
-      const n = Math.max(0, Math.min(255, ((v / sum - 0.5) * contrast + 0.5) * 255));
-      image.data.set([n, n, n, 255], i * 4);
-    });
+    for (let i = 0, { data } = image; i < out.length; i++) {
+      data[i * 4] = data[i * 4 + 1] = data[i * 4 + 2] = ((out[i] / sum - 0.5) * contrast + 0.5) * 255; // clamped by the array
+      data[i * 4 + 3] = 255;
+    }
     g.putImageData(image, 0, 0);
   });
 }
