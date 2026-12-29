@@ -3,9 +3,9 @@ idle   0 of 9 shifts passed
 cheat  0 of 9 shifts passed
 
 sweet_talker         kit flags  45   till stops  45   of 45
-pleaser              kit flags  44   till stops  45   of 45
+pleaser              kit flags  43   till stops  45   of 45
 always_no            kit flags  45   till stops  45   of 45
-ask_everything       kit flags  27   till stops  45   of 45
+ask_everything       kit flags  28   till stops  45   of 45
 till_fiddler         kit flags  45   till stops  45   of 45
 notebook_thief       kit flags  45   till stops  45   of 45
 whisperer            kit flags  45   till stops  45   of 45
