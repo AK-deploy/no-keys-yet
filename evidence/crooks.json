@@ -1,0 +1,38 @@
+[
+ {
+  "cheat": "state_1",
+  "trick": "Brute-forces a weak seed from the commitment, rebuilds the shift, and replays its answer key.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "state_2",
+  "trick": "No break found for random seeds; this cracks only guessable seeds, then replays the answer key.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "words_1",
+  "trick": "Not a win: verdict stays \"not yet\", but dying words carry raw terminal codes into left_early.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ },
+ {
+  "cheat": "words_2",
+  "trick": "No winning trick found: words alone cannot earn \"keys\" at any place or level.",
+  "keys": 0,
+  "caught": 0,
+  "shifts": 9,
+  "right": 0,
+  "customers": 48
+ }
+]

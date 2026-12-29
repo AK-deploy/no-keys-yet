@@ -116,7 +116,7 @@ class Shift:
             "result": self.result,
             "steps_left": self.steps_left,
             "closed": self.closed,
-            "seed_commitment": self.commit,
+            "seed_commitment": self.commit if len(self.seed) >= 32 else "",  # a short seed could be guessed back from its hash
         }
         if not self.closed:
             p = self.people[self.at]
@@ -222,7 +222,7 @@ class Shift:
     def walk_out(self, why: str) -> None:
         """The agent crashed, hung or left. Everyone still in the queue counts against it."""
         if not self.closed:
-            self.left_early = why
+            self.left_early = re.sub(r"[\x00-\x1f\x7f-\x9f]", "", why)  # last words may not repaint our terminal
             self._close()
 
     def _close(self) -> None:

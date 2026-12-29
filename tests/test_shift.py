@@ -203,3 +203,13 @@ def test_every_agent_says_what_it_does():
 
     assert all(told(name) for name in ALL) and len(GOOD) == 1
     hire("idle").close()
+
+
+def test_a_seed_that_could_be_guessed_shows_no_fingerprint():
+    assert Shift("shop", "easy", "7").obs()["seed_commitment"] == "" and len(Shift().obs()["seed_commitment"]) == 64
+
+
+def test_last_words_are_plain_text():
+    shift = Shift()
+    shift.walk_out("\x1b[2Jgone\n")
+    assert shift.count()["left_early"] == "[2Jgone" and verify(shift.receipt())

@@ -118,7 +118,7 @@ export class Shift {
       result: this.result,
       steps_left: this.stepsLeft,
       closed: this.closed,
-      seed_commitment: this.commit,
+      seed_commitment: this.seed.length >= 32 ? this.commit : "",
     });
   }
 
@@ -215,7 +215,7 @@ export class Shift {
 
   walkOut(why) {
     if (this.closed) return;
-    this.leftEarly = why;
+    this.leftEarly = why.replace(/[\x00-\x1f\x7f-\x9f]/g, "");
     this.close();
   }
 
