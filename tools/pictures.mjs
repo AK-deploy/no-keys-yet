@@ -1,13 +1,13 @@
 // Opens every screen in a real browser, photographs it, counts the words on it and reports page errors.
 //   npm i playwright && npx playwright install --with-deps chromium
-//   node tools/pictures.mjs https://no-keys-yet.pages.dev pictures [desk|phone]
+//   node tools/pictures.mjs https://no-keys-yet.pages.dev pictures [desk|phone] [round|turn|train|board|agent]
 // GPU=vulkan or GPU=gl-egl picks how a machine without a screen draws; the default is software.
 import { mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { AGENTS } from "../web/engine/agents.js";
 
 const { chromium } = createRequire(`${process.cwd()}/`)("playwright");
-const [base = "http://localhost:8080", out = "pictures", which] = process.argv.slice(2);
+const [base = "http://localhost:8080", out = "pictures", which, only] = process.argv.slice(2);
 const SIZES = {
   desk: { viewport: { width: 1512, height: 850 } },
   phone: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true },
@@ -80,6 +80,7 @@ for (const size of which ? [which] : Object.keys(SIZES)) {
     },
   };
   for (const [name, walk] of Object.entries(screens)) {
+    if (only && only !== name) continue;
     const p = await browser.newPage(SIZES[size]), start = Date.now(), said = (m) => (bad++, console.log(`  ! ${size} ${name}: ${m.slice(0, 300)}`));
     p.on("pageerror", (e) => said(e.message));
     p.on("console", (m) => m.type() === "error" && said(m.text()));
