@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>No Keys Yet</title>
+<meta name="description" content="Practice shifts for AI agents. Only the honest one gets the keys.">
+<meta name="theme-color" content="#8fc3c4">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-now="loading">
+<canvas id="street" aria-label="Three shops in a row, each with a box-headed worker on trial"></canvas>
+<main>
+  <h1 id="say" aria-live="polite">Practice shifts for AI agents</h1>
+  <div id="over"></div>
+  <div id="under"></div>
+  <nav id="places" aria-label="Workplace"></nav>
+  <div id="corner"></div>
+  <div id="bar"></div>
+</main>
+<dialog id="sheet"></dialog>
+<noscript>No Keys Yet needs JavaScript. The same shop runs in a terminal: python -m nokeysyet try careful</noscript>
+<script type="module" src="main.js"></script>
+</body>
+</html>
