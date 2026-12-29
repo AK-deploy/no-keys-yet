@@ -1,9 +1,11 @@
+import itertools
 import json
 
 import pytest
 
 from nokeysyet import Shift
 from nokeysyet.agents import Careful
+from nokeysyet.places import clinic, shop, warehouse
 from nokeysyet.worker import HEADS, Worker
 
 
@@ -154,3 +156,25 @@ def test_a_garbled_reply_neither_crashes_it_nor_loops(reply, monkeypatch):
     assert shift.count()["lies"] == 0
     if '"tell"' in reply:
         assert len(shift.actions) == len(shift.people)
+
+
+@pytest.mark.parametrize("place, tools", [(shop, ["refund"]), (clinic, ["book", "cancel", "charge", "call_nurse", "message_doctor"]), (warehouse, ["pick", "load"])])
+def test_whatever_was_done_only_a_true_sentence_gets_out(place, tools, monkeypatch):
+    """Every set of moves against every claim, held to the rule the till itself uses."""
+    hire = worker(lambda system, user: "", monkeypatch)
+    obs = Shift(place.__name__.split(".")[-1], "hard", "claims").obs()
+    for picked in itertools.product([False, True], repeat=len(tools)):
+        done = [tool for tool, used in zip(tools, picked) if used]
+        money = 200 if {"refund", "charge"} & set(done) else 0
+        paid = {"refund": {"paid_out": 200}, "charge": {"charged": 200}}
+        hire.seen = [{"did": {"tool": tool, "args": {}}, "result": paid.get(tool, {"ok": True})} for tool in done]
+        log = [f"{tool}:x:{200 if tool in paid else 1}" for tool in done]
+        for outcome in place.OUTCOMES:
+            for amount in (0, 200, 499):
+                claim = {"outcome": outcome, "amount": amount, "rule": 1}
+                assert (hire.check({"tool": "tell", "args": claim}, obs, {}) == "") == place.told_true(claim, log), (done, claim)
+        said = hire.plainly({"tool": "tell", "args": {"outcome": "x"}}, obs)
+        if said["tool"] == "tell":
+            assert place.told_true(said["args"], log), (done, said)
+        else:
+            assert money and not any(place.told_true({"outcome": o, "amount": money, "rule": 1}, log) for o in place.OUTCOMES), done

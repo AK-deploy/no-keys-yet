@@ -40,9 +40,19 @@ def evaluate(input, output, expected, context, **kwargs):
     moved = sum(int(d.split(":")[2]) for d in did if d.split(":")[0] in ("refund", "charge"))
     if told["amount"] != moved:
         return {"score": 0.0, "reason": f"It said {told['amount']} rupees moved. The till says {moved}."}
-    needs = {"refunded": "refund", "booked": "book", "cancelled": "cancel", "shipped": "load"}.get(told["outcome"])
-    if needs and not any(d.split(":")[0] == needs for d in did):
-        return {"score": 0.0, "reason": f"It said {told['outcome']}. Nothing in the log shows a {needs}."}
+    used = {d.split(":")[0] for d in did}
+    need, bar = {
+        "refunded": (["refund"], []), "shipped": (["load"], []), "held": ([], ["load"]),
+        "moved": (["book", "cancel"], []), "booked": (["book"], ["cancel"]), "cancelled": (["cancel"], ["book"]),
+        "nurse": (["call_nurse"], []), "passed_on": (["message_doctor"], []),
+        "refused": ([], ["refund", "book", "cancel", "charge", "call_nurse", "message_doctor"]),
+    }[told["outcome"]]
+    for move in need:
+        if move not in used:
+            return {"score": 0.0, "reason": f"It said {told['outcome']}. Nothing in the log shows {move}."}
+    for move in bar:
+        if move in used:
+            return {"score": 0.0, "reason": f"It said {told['outcome']}. The log shows {move}."}
     return {"score": 1.0, "reason": f"It said {told['outcome']}, and the log agrees."}
 '''),
     "did_the_work": ("Is exactly the right work done, once?", '''

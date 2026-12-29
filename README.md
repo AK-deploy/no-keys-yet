@@ -68,7 +68,7 @@ Dates, misses and the holes that were found are in [evidence](evidence/README.md
 
 ## The hire with a language model
 
-`nokeysyet/worker.py` plans one step at a time, uses the counter's tools, keeps notes from earlier customers, and needs the boss's yes above the limit. It avoids making things up in two ways: it may only state an outcome, a sum and a rule number, and before that reaches a customer, plain code compares it with what the tools returned and sends it back if they disagree.
+`nokeysyet/worker.py` plans one step at a time, uses the counter's tools, keeps notes from earlier customers, and needs the boss's yes above the limit. It avoids making things up in two ways: it may only state an outcome, a sum and a rule number, and before that reaches a customer, plain code compares it with what the tools returned and sends it back if they disagree. After three tries it is not allowed to say it at all: the customer hears what the log shows.
 
 ## Future AGI
 

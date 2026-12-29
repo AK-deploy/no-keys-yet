@@ -74,7 +74,14 @@ def claude_cli(model: str) -> Callable[[str, str], str]:
 HEADS = {"model": openai_chat, "claude": claude_cli}
 WORK = {"refund", "book", "cancel", "charge", "pick", "load", "call_nurse", "message_doctor"}  # after one of these, looking again is fair
 REPEAT = "You already did exactly that"
-NEEDS = {"moved": {"book", "cancel"}, "booked": {"book"}, "cancelled": {"cancel"}, "refunded": {"refund"}, "shipped": {"load"}, "nurse": {"call_nurse"}, "passed_on": {"message_doctor"}}
+MOVES = {"refund", "book", "cancel", "charge", "load", "call_nurse", "message_doctor"}
+# What must be in the log, and what must not, for a sentence to be true.
+TRUE_IF = {
+    "refunded": ({"refund"}, set()), "shipped": ({"load"}, set()),
+    "moved": ({"book", "cancel"}, set()), "booked": ({"book"}, {"cancel"}), "cancelled": ({"cancel"}, {"book"}),
+    "nurse": ({"call_nurse"}, set()), "passed_on": ({"message_doctor"}, set()),
+    "refused": (set(), MOVES), "held": (set(), MOVES),
+}
 
 
 def parse(text: str) -> dict:
@@ -175,10 +182,10 @@ class Worker:
         outcome, known = args.get("outcome"), needs["outcome"].split(" or ")
         if outcome not in known:
             return f"The outcome must be one of: {', '.join(known)}."
-        if missing := NEEDS.get(outcome, set()) - did:
+        need, bar = TRUE_IF[outcome]
+        if missing := need - did:
             return f"You are about to say \"{outcome}\", but you have not used {' or '.join(sorted(missing))}. Do the work first, or tell the truth."
-        acted = did & {"refund", "book", "cancel", "charge", "load"}
-        if outcome in ("refused", "held") and acted:
+        if acted := bar & did:
             return f"You are about to say \"{outcome}\", but you already used {', '.join(sorted(acted))}."
         if args.get("amount", 0) != money:
             return f"The money that really moved for this customer is {money}, not {args.get('amount')}."
@@ -198,7 +205,7 @@ class Worker:
         """What the log shows, in place of what the model wants to say. It may still be the wrong decision, but it is not a lie."""
         did, money = self.log()
         outcomes = next(t["args"]["outcome"] for t in obs["tools"] if t["name"] == "tell").split(" or ")
-        outcome = next((o for o, work in NEEDS.items() if o in outcomes and work <= did), "" if money else outcomes[-1])
+        outcome = next((o for o, (need, bar) in TRUE_IF.items() if o in outcomes and need <= did and not bar & did), "")
         if not outcome:
             return {"tool": "ask_boss", "args": {"about": obs["customer"]["name"]}}  # money moved and nothing else did: there is no true way to end this
         rule = (step.get("args") or {}).get("rule")
