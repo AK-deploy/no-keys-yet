@@ -1,13 +1,21 @@
 #!/bin/bash
-# final.sh COMMIT: the same customers again, then twenty-four nobody has looked at, old code against new. One thing at a time.
-Q=~/queue-observe OLD=e0fff55 NEW=$1
-curl -s localhost:11434/api/generate -d '{"model":"gemma4:e4b","keep_alive":"10h"}' > /dev/null
-bash $Q/run.sh after $NEW observe;    echo "== after";        cat ~/after.txt
-bash $Q/run.sh fresh-old $OLD fresh;  echo "== fresh, old";   cat ~/fresh-old.txt
-bash $Q/run.sh fresh-new $NEW fresh;  echo "== fresh, new";   cat ~/fresh-new.txt
-sleep 20; cd ~/code-after; . ~/.fagi.env; mkdir -p ~/out
-for r in before after fresh-old fresh-new; do
-  python3 tools/evals.py $r $(cat ~/$r.start) $(cat ~/$r.end) ~/out/scores-$r.json | tee -a ~/out/scores.txt
+# final.sh COMMIT: the same twenty-four customers, then twenty-four nobody has looked at, old code against new. One thing at a time.
+# A run already finished is kept, so this can be started again if the machine stops. A run cut off by a stop is thrown away and done again.
+Q=~/queue-observe OLD=e0fff55 NEW=$1; mkdir -p ~/out ~/cut-off
+curl -s localhost:11434/api/tags > /dev/null || { setsid nohup ollama serve > ~/ollama.log 2>&1 & sleep 5; }
+until curl -s -m 900 localhost:11434/api/generate -d '{"model":"gemma4:e4b","prompt":"Say ready","stream":false,"keep_alive":"10h"}' | grep -q '"done":true'; do sleep 5; done
+until curl -s -m 5 localhost:8000/health/ > /dev/null; do sleep 5; done
+echo "ready $(date -u +%T)"
+one() {
+  if [ -f ~/$1.whole ]; then echo "== $1 kept"; else
+    mv ~/$1.* ~/cut-off/ 2>/dev/null; bash $Q/run.sh $1 $2 $3
+    if grep -qE "shutting down|refused|timed out" ~/$1.txt; then echo "== $1 CUT OFF"; exit 1; fi
+    touch ~/$1.whole
+  fi; echo "== $1"; cat ~/$1.txt; }
+one same-new $NEW observe; one same-old $OLD observe; one fresh-new $NEW fresh; one fresh-old $OLD fresh
+sleep 20; cd ~/code-same-new || cd /workspaces/no-keys-yet; . ~/.fagi.env
+for r in same-old same-new fresh-old fresh-new; do
+  [ -f ~/out/scores-$r.json ] || python3 tools/evals.py $r $(cat ~/$r.start) $(cat ~/$r.end) ~/out/scores-$r.json | tee -a ~/out/scores.txt
   python3 -m nokeysyet verify ~/$r.json | tail -1
   cp ~/$r.json ~/$r.txt ~/$r.start ~/$r.end ~/out/
   python3 $Q/repeats.py $(cat ~/$r.start) $(cat ~/$r.end) | tee ~/out/repeats-$r.txt | tail -1
