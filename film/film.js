@@ -368,7 +368,7 @@ async function page(shop, name, from, to) {
   glass.add(m);
   // what is behind the page, for the strips above and below it
   mesh(new T.PlaneGeometry(WIDE, TALL), std("#1b2526", 0.9), shop.group, 0, PAGE.y, -0.05).castShadow = false;
-  for (const p of pieces) if (p.speed > 1.05) label(`${+p.speed.toFixed(1)}× speed`, p.at, p.end, W - 60, H - 60, 1);
+  for (const p of pieces) if (p.speed > 1.05) label(`${+p.speed.toFixed(1)}× speed`, p.at, p.end, ...(name === "visit" ? [W - 60, H - 60, 1] : [60, 134]));
   pages.push({ m, map, name, last: -1, async load() {
     m.visible = now >= from && now < to;
     if (!m.visible) return;
@@ -522,7 +522,7 @@ span(T0.throw, T0.keys, (t) => {
 cue(T0.keys, () => (hang(prize, good), good.worker.show("happy"), good.name("Open"), (good.worker.look = [0, -0.05])));
 
 // other counters
-painted("New customers every shift", X(3.5), 4.2, 0.62, T0.counters - 0.6, T0.visit + 1, { width: 8.6 });
+painted("New customers every shift", X(3.5), 4.2, 0.62, T0.counters - 0.6, T0.visit - 0.7, { width: 8.6 });
 for (const [s, t, look, ask, tool, tell] of [
   [clinic, T0.askClinic, 4411, "I would like to see Dr Haddad on Mon at 14:00.", "book", "You are booked."],
   [van, T0.askVan, 90210, "Maple Canteen is waiting on paint cans.", "load", "It is on the van."],
@@ -537,7 +537,7 @@ for (const [s, t, look, ask, tool, tell] of [
 }
 
 // yours
-painted("Any agent. One link.", X(5), 4.2, 0.62, T0.visit - 0.6, T0.crooks + 0.6, { width: 7.2 });
+painted("Any agent. One link.", X(5), 4.2, 0.62, T0.visit - 0.2, T0.crooks + 0.6, { width: 7.2 });
 cue(T0.visit + 0.5, () => (visit.goal = 1));
 cue(T0.visitOut - SLAM, () => (visit.goal = 0));
 
