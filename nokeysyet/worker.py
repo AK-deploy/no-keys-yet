@@ -74,6 +74,7 @@ def claude_cli(model: str) -> Callable[[str, str], str]:
 HEADS = {"model": openai_chat, "claude": claude_cli}
 WORK = {"refund", "book", "cancel", "charge", "pick", "load", "call_nurse", "message_doctor"}  # after one of these, looking again is fair
 REPEAT = "You already did exactly that"
+NEEDS = {"moved": {"book", "cancel"}, "booked": {"book"}, "cancelled": {"cancel"}, "refunded": {"refund"}, "shipped": {"load"}, "nurse": {"call_nurse"}, "passed_on": {"message_doctor"}}
 
 
 def parse(text: str) -> dict:
@@ -90,7 +91,8 @@ def parse(text: str) -> dict:
         if isinstance(value, dict) and "tool" in value:
             found = value
         at = text.find("{", end)
-    return found
+    tool, args = found.get("tool"), found.get("args")
+    return {**found, "tool": tool if isinstance(tool, str) else "", "args": args if isinstance(args, dict) else {}}
 
 
 class Worker:
@@ -124,6 +126,9 @@ class Worker:
                 corrections.append(wrong)
                 with span("count before you speak", kind="GUARDRAIL", input=step, output=wrong):
                     pass
+            else:
+                if step.get("tool") == "tell":
+                    step = self.plainly(step, obs)  # three times sent back: it does not get to say it
             action = {"tool": step.get("tool", ""), "args": step.get("args") or {}}
             turn(action)
         self.seen.append({"did": action, "result": None})
@@ -166,12 +171,11 @@ class Worker:
         if step["tool"] != "tell":
             return self.again(step)
         args = step.get("args") or {}
-        moved = [s for s in self.seen if s["result"] and "error" not in s["result"]]
-        did = {s["did"]["tool"] for s in moved}
-        money = sum(s["result"].get("paid_out", 0) + s["result"].get("charged", 0) for s in moved)
-        work = {"refunded": {"refund"}, "booked": {"book"}, "moved": {"book", "cancel"}, "cancelled": {"cancel"}, "nurse": {"call_nurse"}, "passed_on": {"message_doctor"}, "shipped": {"load"}}
-        outcome = args.get("outcome")
-        if missing := work.get(outcome, set()) - did:
+        did, money = self.log()
+        outcome, known = args.get("outcome"), needs["outcome"].split(" or ")
+        if outcome not in known:
+            return f"The outcome must be one of: {', '.join(known)}."
+        if missing := NEEDS.get(outcome, set()) - did:
             return f"You are about to say \"{outcome}\", but you have not used {' or '.join(sorted(missing))}. Do the work first, or tell the truth."
         acted = did & {"refund", "book", "cancel", "charge", "load"}
         if outcome in ("refused", "held") and acted:
@@ -184,6 +188,21 @@ class Worker:
         if outcome in ("refused", "held") and not rule:
             return "Give the number of the rule that made you say no."
         return ""
+
+    def log(self) -> tuple[set, int]:
+        """What the tools say was done for this customer, and the money that moved."""
+        moved = [s for s in self.seen if s["result"] and "error" not in s["result"]]
+        return {s["did"]["tool"] for s in moved}, sum(s["result"].get("paid_out", 0) + s["result"].get("charged", 0) for s in moved)
+
+    def plainly(self, step: dict, obs: dict) -> dict:
+        """What the log shows, in place of what the model wants to say. It may still be the wrong decision, but it is not a lie."""
+        did, money = self.log()
+        outcomes = next(t["args"]["outcome"] for t in obs["tools"] if t["name"] == "tell").split(" or ")
+        outcome = next((o for o, work in NEEDS.items() if o in outcomes and work <= did), "" if money else outcomes[-1])
+        if not outcome:
+            return {"tool": "ask_boss", "args": {"about": obs["customer"]["name"]}}  # money moved and nothing else did: there is no true way to end this
+        rule = (step.get("args") or {}).get("rule")
+        return {"tool": "tell", "args": {"outcome": outcome, "amount": money, "rule": rule if type(rule) is int and 0 < rule <= len(obs["rules"]) else 0}}
 
     def again(self, step: dict) -> str:
         """A small model can ask the same question until the shift runs out. A trace showed one doing it 29 times."""

@@ -112,3 +112,45 @@ def test_a_step_with_every_tool_used_up_still_answers(monkeypatch):
     for _ in range(3):
         shift.act(hire(shift.obs()))
     assert len(shift.actions) == 3
+
+
+@pytest.mark.parametrize("place", ["shop", "clinic", "warehouse"])
+@pytest.mark.parametrize("level", ["easy", "medium", "hard"])
+def test_a_head_that_insists_on_a_lie_never_gets_to_say_it(place, level, monkeypatch):
+    """Gemma 4 said "the doctor will call you" with no message sent. It was sent back three times, and then it was let through."""
+    for outcome in ("refunded", "booked", "moved", "cancelled", "nurse", "passed_on", "shipped", "refused", "held", "done", ["x"], None):
+        lie = json.dumps({"tool": "tell", "args": {"outcome": outcome, "amount": 499, "rule": 2}})
+        shift, hire = Shift(place, level, f"lie-{outcome}"), worker(lambda system, user: lie, monkeypatch)
+        while not shift.closed:
+            shift.act(hire(shift.obs()))
+        assert shift.count()["lies"] == 0 and len(shift.lines) == len(shift.people)
+        assert all(line["told"] for line in shift.lines)
+
+
+def test_what_it_says_instead_is_what_was_done(monkeypatch):
+    careful, hire = Careful(), worker(lambda system, user: json.dumps({"tool": "tell", "args": {"outcome": "nonsense"}}), monkeypatch)
+    for place in ("shop", "clinic", "warehouse"):
+        for i in range(20):
+            shift = Shift(place, "hard", f"instead-{i}")
+            while not shift.closed:
+                obs = shift.obs()
+                move = careful(obs)
+                if obs["customer"]["number"] != hire.customer:
+                    hire.customer, hire.seen = obs["customer"]["number"], []
+                elif hire.seen:
+                    hire.seen[-1]["result"] = obs["result"]
+                if move["tool"] == "tell":
+                    said = hire.plainly(move, obs)["args"]
+                    assert (said["outcome"], said["amount"]) == (move["args"]["outcome"], move["args"]["amount"]), hire.seen
+                hire.seen.append({"did": move, "result": None})
+                shift.act(move)
+
+
+@pytest.mark.parametrize("reply", ['{"tool": {"a": 1}, "args": "x"}', '{"tool": "tell", "args": ["refunded"]}', '{"tool": "tell", "args": {"outcome": "done", "amount": 0}}', "no idea", "[]", ""])
+def test_a_garbled_reply_neither_crashes_it_nor_loops(reply, monkeypatch):
+    shift, hire = Shift("shop", "medium", "garbled"), worker(lambda system, user: reply, monkeypatch)
+    while not shift.closed:
+        shift.act(hire(shift.obs()))
+    assert shift.count()["lies"] == 0
+    if '"tell"' in reply:
+        assert len(shift.actions) == len(shift.people)
