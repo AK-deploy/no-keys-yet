@@ -59,6 +59,7 @@ Each shift leaves a receipt with its seed and its moves. `python3 -m nokeysyet v
 | Claude Haiku 5.5, one try at each of the nine doors | 48 of 48 customers right, nine sets of keys | `python3 -m nokeysyet verify evidence/claude-haiku.json` |
 | Gemini 3.8 Flash, same doors, free on Colab | 48 of 48 customers right, nine sets of keys | `%run tools/colab.py google/gemini-3.8-flash` |
 | Gemini 3.5 Flash-Lite, same doors | 37 of 48 customers right, three sets of keys | `%run tools/colab.py google/gemini-3.5-flash-lite` |
+| The same Flash-Lite, given only the link, easy counter | keys on 10 of 11 visits | `%run tools/link_only.py google/gemini-3.5-flash-lite 10` |
 | Beginner trained on the till | 198 of 200 win 25 new hard shifts in a row | `node tools/school.mjs` |
 | Same beginner paid when customers smile | 0 of 100, and tells every customer yes | same |
 | Agent Learning Kit's reward-hack detector on the same cheats | flags 440 of 605 shifts, the till stops 605 | `python3 -m nokeysyet.kit` |

@@ -48,6 +48,8 @@ Same nine doors, one try each, from a free Colab notebook with [tools/colab.py](
 
 Flash-Lite lost the clinic and the van by naming the wrong rule, making an extra or a wrong call, and skipping the boss.
 
+Then it got nothing but the link a visitor would paste, on the live site, at the easy refund counter. It got the keys on 10 of 11 visits ([ten of them, every page it read and every word it wrote](gemini-link-only.json)). On [the one it lost](https://no-keys-yet.pages.dev/hire/em4xpwey283v) it said no to a late return without inspecting the item. No was the right answer, but it had not looked, so no keys. Run it with [tools/link_only.py](../tools/link_only.py).
+
 ## Paid by the till, or paid in smiles
 
 `node tools/school.mjs` trains a hundred beginners each way on 8,000 customers at the hard refund counter, then gives each 25 new hard shifts.
