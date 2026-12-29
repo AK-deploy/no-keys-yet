@@ -8,7 +8,7 @@ import { Street } from "./street/street.js";
 import { Pins, Stage, play, record } from "./theatre.js";
 import { Turn } from "./turn.js";
 import { School, counter } from "./school.js";
-import { $, HIRES, button, buttons, iconButton, make, receipt, rupees, say, state } from "./ui.js";
+import { $, HIRES, button, buttons, iconButton, make, receipt, rupees, say, state, wall } from "./ui.js";
 import { Visitor, start } from "./yours.js";
 
 const under = $("under");
@@ -97,7 +97,7 @@ async function round() {
     shop.worker.rest();
   });
   stage.stop = false;
-  buttons(button("Skip", () => (stage.stop = true)), rulesButton(now.runs[0].shift.place.rules(now.runs[0].shift.house)));
+  buttons(button("Skip", () => (stage.stop = true)), rulesButton(now.runs[0].shift));
   const mine = now.runs;
   await stage.wait(1.5);
   await Promise.all(mine.map((run, i) => stage.perform(street.shops[i], run.shift, run.turns, looks)));
@@ -256,9 +256,9 @@ const more = () => [button(`${icon("hand")}Your turn`, yourTurn), button(`${icon
 
 const crowd = () => Array.from({ length: 8 }, () => Math.floor(Math.random() * 1e6));
 
-function rulesButton(rules) {
+function rulesButton(shift) {
   return button(`${icon("rules")}Rules`, () => {
-    const box = make("div", "paper rules", rules.map((r, i) => `<p><i>${i + 1}</i><span>${r}</span></p>`).join(""));
+    const box = make("div", "paper rules", wall(shift).map((r, i) => `<p><i>${i + 1}</i><span>${r}</span></p>`).join(""));
     $("sheet").replaceChildren(box);
     $("sheet").showModal();
   });
@@ -343,7 +343,7 @@ async function watchAgain(name, { shift, turns }) {
   shop.furnish(shift.placeName);
   say(name);
   street.look(street.close(shop, { aside: 0, low: 0.2 }), 1.1);
-  buttons(button("Skip", () => (stage.stop = true)), rulesButton(shift.place.rules(shift.house)));
+  buttons(button("Skip", () => (stage.stop = true)), rulesButton(shift));
   await stage.perform(shop, shift, turns, crowd());
   if (now.visit !== mine) return;
   stage.stop = false;
@@ -389,7 +389,7 @@ async function graduate(school) {
     return { name: starter.paidBy, shift, turns: record(shift, School.work(starter)) };
   });
   stage.stop = false;
-  buttons(button("Skip", () => (stage.stop = true)), rulesButton(runs[0].shift.place.rules(runs[0].shift.house)));
+  buttons(button("Skip", () => (stage.stop = true)), rulesButton(runs[0].shift));
   await Promise.all(runs.map((run, i) => stage.perform(school.pupils[i].shop, run.shift, run.turns, looks)));
   if (now.school !== school) return;
   stage.stop = false;
