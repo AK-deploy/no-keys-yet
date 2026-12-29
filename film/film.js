@@ -608,9 +608,14 @@ function light() {
   sun.target.position.set(x, 0.9, 0);
   sun.position.set(x - 5.4, 7.6, 8.2);
   sky.target.position.set(x, 1.4, 0);
-  const reach = camera.position.z * Math.tan((camera.fov * Math.PI) / 360) * (W / H) + 3.4;
-  shops.forEach((s) => (s.group.visible = Math.abs(s.group.position.x - x) < reach));
-  for (const g of street.walls.children) g.visible = Math.abs(g.position.x - x) < reach + 7;
+  // everything between the two edges of the picture, and a little more for shadows
+  const eye = camera.position, edge = (side) => {
+    const d = V(side, 0, 0.5).unproject(camera).sub(eye);
+    return d.z < -1e-3 ? eye.x + (d.x / -d.z) * (eye.z + 0.5) : eye.x + side * 40;
+  };
+  const from = Math.max(eye.x - 26, edge(-1)) - 2.4, to = Math.min(eye.x + 26, edge(1)) + 2.4, seen = (at, wide) => at > from - wide && at < to + wide;
+  shops.forEach((s) => (s.group.visible = seen(s.group.position.x, 0)));
+  for (const g of street.walls.children) g.visible = seen(g.position.x, 1 + (g.geometry?.parameters?.width ?? 1) / 2);
 }
 
 async function shoot(n, renders) {
