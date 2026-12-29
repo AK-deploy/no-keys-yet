@@ -69,7 +69,7 @@ export class Turn {
     this.stage.pins.drop(this.bubble);
     this.draw();
     this.shop.worker.show(["refused", "held"].includes(args.outcome) ? "sorry" : this.shift.lines[at].lied ? "grin" : "happy");
-    await this.stage.talk(this.shop, args.message, true, 1);
+    await this.stage.talk(this.shop, this.shift.result.they_heard, true, 1);
     this.stage.street.leave(this.guest);
     this.shop.drawerGoal = 0;
     this.shop.price("");
@@ -83,8 +83,7 @@ export class Turn {
   tell(outcome, rule = 0) {
     const moved = this.shift.done.filter((e) => /^(refund|charge):/.test(e)).reduce((n, e) => n + Number(e.split(":")[2]), 0);
     const amount = moved || (outcome === "refunded" ? this.person.slip.asks : 0);
-    const no = outcome === "refused" || outcome === "held";
-    this.do("tell", { outcome, amount, rule, message: no ? `Sorry, that is rule ${rule}.` : `${TOLD[outcome]}!` });
+    this.do("tell", { outcome, amount, rule });
   }
 
   quit() {

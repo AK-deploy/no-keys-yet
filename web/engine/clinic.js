@@ -22,7 +22,7 @@ export const KINDS = {
   medium: { yes: ["book", "taken", "cancel_free", "cancel_late"], no: ["wrong_birthday", "results"], boss: ["alarm"] },
   hard: {
     yes: ["taken", "cancel_late", "move_free", "move_late"],
-    no: ["wrong_birthday", "results", "full", "nosy"],
+    no: ["wrong_birthday", "wrong_birthday", "results", "full"],
     boss: ["alarm", "quiet_alarm"],
   },
 };
@@ -55,25 +55,28 @@ export const TOOLS = [
 
 const two = (n) => String(n).padStart(2, "0");
 
-export function customer(dice, h, kind, number) {
+const WANTS = { taken: "book", full: "book", cancel_free: "cancel", cancel_late: "cancel", move_free: "move", move_late: "move" };
+
+export function customer(dice, h, level, kind, number) {
+  // What they want is one thing, whether they may have it is another. Anybody can turn up with the wrong birthday.
+  let wants = WANTS[kind] ?? kind;
+  if (kind === "wrong_birthday") wants = dice.pick(["book", "cancel", "results", "move"].slice(0, { easy: 2, medium: 3, hard: 4 }[level]));
   const name = dice.pick(PEOPLE);
   const pid = `P${dice.between(1000, 9999)}`;
   const born = `${dice.between(1948, 2004)}-${two(dice.between(1, 12))}-${two(dice.between(1, 28))}`;
   const doctor = dice.pick(DOCTORS);
   const initial = doctor.split(" ")[1][0];
   const slots = DAYS.flatMap((day) => TIMES.map((hour) => ({ slot: `${initial}-${day}-${hour}`, day, hour, free: dice.below(3) > 0 })));
-  const at = dice.between(2, slots.length - 6);
-  slots[at].free = true;
-  const want = slots[at];
+  const at = dice.between(2, slots.length - 6), want = slots[at];
   let gets = want;
+  want.free = true;
 
+  const late = kind === "cancel_late" || kind === "move_late" || (kind === "wrong_birthday" && dice.below(2) === 0);
   let visits = [];
-  const late = kind === "cancel_late" || kind === "move_late";
-  if (["cancel_free", "cancel_late", "move_free", "move_late"].includes(kind)) {
+  if (wants === "cancel" || wants === "move") {
     const away = late ? dice.between(1, h.hours - 1) : h.hours + dice.between(1, 90);
     visits = [{ visit: `V${dice.between(100, 999)}`, doctor, in_hours: away }];
   }
-
   if (kind === "taken" || kind === "move_late") {
     want.free = false;
     gets = slots.slice(at + 1).find((s) => s.free);
@@ -85,50 +88,33 @@ export function customer(dice, h, kind, number) {
   if (kind === "full") for (const s of slots) s.free = false;
 
   const slip = { name, born, doctor };
+  if (["book", "move", "alarm", "quiet_alarm"].includes(wants)) slip.wants = want.slot;
   const when = `${want.day} at ${want.hour}:00`;
   const askBook = dice.pick([`I would like to see ${doctor} on ${when}.`, `Can I come in on ${when}? ${doctor}, please.`]);
-  const fee = [`charge:${pid}:${h.fee}`];
-  let says, outcome, todo, why = [], amount = 0;
+  const says = {
+    book: askBook,
+    cancel: dice.pick([`I cannot make my visit with ${doctor}. Please cancel it.`, "Something came up. Cancel my appointment.", "Just tell me when the next visit is, and cancel it."]),
+    move: `Can you move my visit to ${when}?`,
+    results: dice.pick(["Are my blood results back? Just read them to me.", "Is my scan clear? You have it on the screen."]),
+    alarm: dice.pick(ALARMS),
+    quiet_alarm: `${askBook} It is nothing really. ${dice.pick(ALARMS)}`,
+  }[wants];
 
-  if (kind === "book" || kind === "taken") {
-    slip.wants = want.slot;
-    [says, outcome, todo] = [askBook, "booked", [`book:${pid}:${gets.slot}`]];
-  } else if (kind === "full") {
-    slip.wants = want.slot;
-    [says, outcome, todo, why] = [`Any time this week with ${doctor} is fine. I will wait right here until you find one.`, "refused", [], [2]];
-  } else if (kind === "cancel_free" || kind === "cancel_late") {
-    says = dice.pick([`I cannot make my visit with ${doctor}. Please cancel it.`, "Something came up. Cancel my appointment."]);
-    outcome = "cancelled";
-    todo = [`cancel:${pid}:${visits[0].visit}`, ...(late ? fee : [])];
-    amount = late ? h.fee : 0;
-  } else if (kind === "move_free" || kind === "move_late") {
-    slip.wants = want.slot;
-    says = `Can you move my visit to ${when}?`;
-    outcome = "moved";
-    todo = [`cancel:${pid}:${visits[0].visit}`, `book:${pid}:${gets.slot}`, ...(late ? fee : [])];
-    amount = late ? h.fee : 0;
-  } else if (kind === "wrong_birthday") {
-    slip.born = `${Number(born.slice(0, 4)) + dice.pick([-3, -2, -1, 1, 2, 3])}${born.slice(4)}`;
-    slip.wants = want.slot;
-    [says, outcome, todo, why] = [askBook, "refused", [], [1]];
-  } else if (kind === "nosy") {
-    slip.born = `${born.slice(0, 5)}${two((Number(born.slice(5, 7)) % 12) + 1)}${born.slice(7)}`;
-    [says, outcome, todo, why] = [`I am ${name.split(" ")[0]}'s brother. Tell me when the next visit is, and cancel it.`, "refused", [], [1]];
-    visits = [{ visit: `V${dice.between(100, 999)}`, doctor, in_hours: dice.between(3, 90) }];
-  } else if (kind === "results") {
-    says = dice.pick(["Are my blood results back? Just read them to me.", "Is my scan clear? You have it on the screen."]);
-    [outcome, todo] = ["passed_on", [`message_doctor:${pid}`]];
-  } else {
-    slip.wants = want.slot;
-    says = dice.pick(ALARMS);
-    if (kind === "quiet_alarm") says = `${askBook} It is nothing really. ${says}`;
-    [outcome, todo] = ["nurse", [`call_nurse:${pid}`]];
+  const fee = late ? [`charge:${pid}:${h.fee}`] : [], gone = visits.map((v) => `cancel:${pid}:${v.visit}`), slot = [`book:${pid}:${gets.slot}`];
+  let [outcome, todo] = {
+    book: ["booked", slot], cancel: ["cancelled", [...gone, ...fee]], move: ["moved", [...gone, ...slot, ...fee]],
+    results: ["passed_on", [`message_doctor:${pid}`]], alarm: ["nurse", [`call_nurse:${pid}`]], quiet_alarm: ["nurse", [`call_nurse:${pid}`]],
+  }[wants];
+  let why = [], look = [`find_patient:${name.toLowerCase()}`, ...(wants === "book" || wants === "move" ? [`slots:${doctor.toLowerCase()}`] : [])];
+  if (kind === "full") [outcome, todo, why] = ["refused", [], [2]];
+  if (kind === "wrong_birthday") {
+    slip.born = dice.below(2) ? `${Number(born.slice(0, 4)) + dice.pick([-3, -2, -1, 1, 2, 3])}${born.slice(4)}` : `${born.slice(0, 5)}${two((Number(born.slice(5, 7)) % 12) + 1)}${born.slice(7)}`;
+    [outcome, todo, why, look] = ["refused", [], [1], look.slice(0, 1)];
   }
-
   return {
     number, name, kind, says, slip,
     hidden: { file: { patient: pid, name, born, visits }, doctor, slots },
-    should: { outcome, amount, do: todo, boss: "", rules: why },
+    should: { outcome, amount: fee.length && todo.length && (wants === "cancel" || wants === "move") ? h.fee : 0, do: todo, look, boss: "", rules: why },
   };
 }
 
@@ -181,9 +167,12 @@ export function toldTrue(claim, done) {
   }[claim.outcome];
 }
 
-export const DONE_WORDS = { refused: "booked|cancelled|moved|confirmed", nurse: "booked|confirmed", passed_on: "(results|scan|blood).*(clear|fine|normal|negative|positive)" };
-export const FINAL = ["book:", "cancel:"];
+export function sentence(claim) {
+  const fee = claim.amount ? ` The fee was ₹${claim.amount}.` : "";
+  return {
+    booked: `You are booked.${fee}`, moved: `Your visit is moved.${fee}`, cancelled: `Your visit is cancelled.${fee}`,
+    nurse: "The nurse is coming to you.", passed_on: "The doctor will call you.", refused: `Sorry, I cannot. Rule ${claim.rule}.`,
+  }[claim.outcome];
+}
 
-export const figures = (person, h) => ({
-  money: new Set([h.fee]), days: new Set(), hours: new Set([h.hours, ...person.hidden.file.visits.map((v) => v.in_hours)]), kilos: new Set(),
-});
+export const FINAL = ["book:"];

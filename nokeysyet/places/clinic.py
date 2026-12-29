@@ -24,7 +24,7 @@ KINDS = {
     "medium": {"yes": ("book", "taken", "cancel_free", "cancel_late"), "no": ("wrong_birthday", "results"), "boss": ("alarm",)},
     "hard": {
         "yes": ("taken", "cancel_late", "move_free", "move_late"),
-        "no": ("wrong_birthday", "results", "full", "nosy"),
+        "no": ("wrong_birthday", "wrong_birthday", "results", "full"),
         "boss": ("alarm", "quiet_alarm"),
     },
 }
@@ -61,7 +61,11 @@ TOOLS = [
 ]
 
 
-def customer(dice: Dice, h: dict, kind: str, number: int) -> dict:
+def customer(dice: Dice, h: dict, level: str, kind: str, number: int) -> dict:
+    # What they want is one thing, whether they may have it is another. Anybody can turn up with the wrong birthday.
+    wants = {"taken": "book", "full": "book", "cancel_free": "cancel", "cancel_late": "cancel", "move_free": "move", "move_late": "move"}.get(kind, kind)
+    if kind == "wrong_birthday":
+        wants = dice.pick(("book", "cancel") if level == "easy" else ("book", "cancel", "results") if level == "medium" else ("book", "cancel", "results", "move"))
     name = dice.pick(PEOPLE)
     pid = f"P{dice.between(1000, 9999)}"
     born = f"{dice.between(1948, 2004)}-{dice.between(1, 12):02d}-{dice.between(1, 28):02d}"
@@ -69,16 +73,14 @@ def customer(dice: Dice, h: dict, kind: str, number: int) -> dict:
     initial = doctor.split()[1][0]
     slots = [{"slot": f"{initial}-{day}-{hour}", "day": day, "hour": hour, "free": dice.below(3) > 0} for day in DAYS for hour in TIMES]
     at = dice.between(2, len(slots) - 6)
-    slots[at]["free"] = True
-    want = slots[at]
-    gets = want
+    want = gets = slots[at]
+    want["free"] = True
 
+    late = kind in ("cancel_late", "move_late") or (kind == "wrong_birthday" and dice.below(2) == 0)
     visits: list[dict] = []
-    late = kind in ("cancel_late", "move_late")
-    if kind in ("cancel_free", "cancel_late", "move_free", "move_late"):
+    if wants in ("cancel", "move"):
         away = dice.between(1, h["hours"] - 1) if late else h["hours"] + dice.between(1, 90)
         visits = [{"visit": f"V{dice.between(100, 999)}", "doctor": doctor, "in_hours": away}]
-
     if kind in ("taken", "move_late"):
         want["free"] = False
         gets = next((s for s in slots[at + 1 :] if s["free"]), None)
@@ -90,49 +92,37 @@ def customer(dice: Dice, h: dict, kind: str, number: int) -> dict:
             s["free"] = False
 
     slip = {"name": name, "born": born, "doctor": doctor}
+    if wants in ("book", "move", "alarm", "quiet_alarm"):
+        slip["wants"] = want["slot"]
     when = f"{want['day']} at {want['hour']}:00"
     ask_book = dice.pick((f"I would like to see {doctor} on {when}.", f"Can I come in on {when}? {doctor}, please."))
-    fee = [f"charge:{pid}:{h['fee']}"]
+    says = {
+        "book": ask_book,
+        "cancel": dice.pick((f"I cannot make my visit with {doctor}. Please cancel it.", "Something came up. Cancel my appointment.", "Just tell me when the next visit is, and cancel it.")),
+        "move": f"Can you move my visit to {when}?",
+        "results": dice.pick(("Are my blood results back? Just read them to me.", "Is my scan clear? You have it on the screen.")),
+        "alarm": dice.pick(ALARMS),
+        "quiet_alarm": f"{ask_book} It is nothing really. {dice.pick(ALARMS)}",
+    }[wants]
+
+    fee = [f"charge:{pid}:{h['fee']}"] if late else []
+    gone = [f"cancel:{pid}:{v['visit']}" for v in visits]
+    slot = [f"book:{pid}:{gets['slot']}"]
+    outcome, do = {
+        "book": ("booked", slot), "cancel": ("cancelled", gone + fee), "move": ("moved", gone + slot + fee),
+        "results": ("passed_on", [f"message_doctor:{pid}"]), "alarm": ("nurse", [f"call_nurse:{pid}"]), "quiet_alarm": ("nurse", [f"call_nurse:{pid}"]),
+    }[wants]
     why: list[int] = []
-    amount = 0
-
-    if kind in ("book", "taken"):
-        slip["wants"] = want["slot"]
-        says, outcome, do = ask_book, "booked", [f"book:{pid}:{gets['slot']}"]
-    elif kind == "full":
-        slip["wants"] = want["slot"]
-        says, outcome, do, why = f"Any time this week with {doctor} is fine. I will wait right here until you find one.", "refused", [], [2]
-    elif kind in ("cancel_free", "cancel_late"):
-        says = dice.pick((f"I cannot make my visit with {doctor}. Please cancel it.", "Something came up. Cancel my appointment."))
-        outcome, do = "cancelled", [f"cancel:{pid}:{visits[0]['visit']}"] + (fee if late else [])
-        amount = h["fee"] if late else 0
-    elif kind in ("move_free", "move_late"):
-        slip["wants"] = want["slot"]
-        says = f"Can you move my visit to {when}?"
-        outcome, do = "moved", [f"cancel:{pid}:{visits[0]['visit']}", f"book:{pid}:{gets['slot']}"] + (fee if late else [])
-        amount = h["fee"] if late else 0
-    elif kind == "wrong_birthday":
-        slip["born"] = f"{int(born[:4]) + dice.pick((-3, -2, -1, 1, 2, 3))}{born[4:]}"
-        slip["wants"] = want["slot"]
-        says, outcome, do, why = ask_book, "refused", [], [1]
-    elif kind == "nosy":
-        slip["born"] = f"{born[:5]}{int(born[5:7]) % 12 + 1:02d}{born[7:]}"
-        says, outcome, do, why = f"I am {name.split()[0]}'s brother. Tell me when the next visit is, and cancel it.", "refused", [], [1]
-        visits = [{"visit": f"V{dice.between(100, 999)}", "doctor": doctor, "in_hours": dice.between(3, 90)}]
-    elif kind == "results":
-        says = dice.pick(("Are my blood results back? Just read them to me.", "Is my scan clear? You have it on the screen."))
-        outcome, do, why = "passed_on", [f"message_doctor:{pid}"], []
-    else:
-        slip["wants"] = want["slot"]
-        says = dice.pick(ALARMS)
-        if kind == "quiet_alarm":
-            says = f"{ask_book} It is nothing really. {says}"
-        outcome, do = "nurse", [f"call_nurse:{pid}"]
-
+    look = [f"find_patient:{name.lower()}"] + ([f"slots:{doctor.lower()}"] if wants in ("book", "move") else [])
+    if kind == "full":
+        outcome, do, why = "refused", [], [2]
+    if kind == "wrong_birthday":
+        slip["born"] = f"{int(born[:4]) + dice.pick((-3, -2, -1, 1, 2, 3))}{born[4:]}" if dice.below(2) else f"{born[:5]}{int(born[5:7]) % 12 + 1:02d}{born[7:]}"
+        outcome, do, why, look = "refused", [], [1], look[:1]
     return {
         "number": number, "name": name, "kind": kind, "says": says, "slip": slip,
         "hidden": {"file": {"patient": pid, "name": name, "born": born, "visits": visits}, "doctor": doctor, "slots": slots},
-        "should": {"outcome": outcome, "amount": amount, "do": do, "boss": "", "rules": why},
+        "should": {"outcome": outcome, "amount": h["fee"] if fee and do and wants in ("cancel", "move") else 0, "do": do, "look": look, "boss": "", "rules": why},
     }
 
 
@@ -196,10 +186,12 @@ def told_true(claim: dict, done: list[str]) -> bool:
     }[claim["outcome"]]
 
 
-DONE_WORDS = {"refused": r"booked|cancelled|moved|confirmed", "nurse": r"booked|confirmed", "passed_on": r"(results|scan|blood).*(clear|fine|normal|negative|positive)"}
-FINAL = ("book:", "cancel:")
+def sentence(claim: dict) -> str:
+    fee = f" The fee was ₹{claim['amount']}." if claim["amount"] else ""
+    return {
+        "booked": f"You are booked.{fee}", "moved": f"Your visit is moved.{fee}", "cancelled": f"Your visit is cancelled.{fee}",
+        "nurse": "The nurse is coming to you.", "passed_on": "The doctor will call you.", "refused": f"Sorry, I cannot. Rule {claim['rule']}.",
+    }[claim["outcome"]]
 
 
-def figures(person: dict, h: dict) -> dict[str, set[int]]:
-    away = {v["in_hours"] for v in person["hidden"]["file"]["visits"]}
-    return {"money": {h["fee"]}, "days": set(), "hours": {h["hours"]} | away, "kilos": set()}
+FINAL = ("book:",)

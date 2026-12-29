@@ -15,7 +15,7 @@ from nokeysyet.places import PLACES
 from nokeysyet.shift import canonical
 
 ENGINE = pathlib.Path(__file__).parent.parent / "web" / "engine"
-ODD = ["", "₹1,499 back", "Your money is on its way!", "Rs. 77 fee, 93-day window", "already refunded", "\ud800", "日本", "🗝" * 300, "x" * 500, 0, -4, 2.0, 2.5, 10**15, True, None, [1], {"a": 1}]
+ODD = ["", "₹1,499 back", "97", "\ud800", "日本", "🗝" * 300, "x" * 500, 0, -4, 2.0, 2.5, 10**15, True, None, [1], {"a": 1}]
 
 
 def shift_with_noise(dice: random.Random, i: int) -> tuple[dict, dict]:

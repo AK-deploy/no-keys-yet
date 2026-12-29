@@ -13,9 +13,9 @@ from .shift import LEVELS, verify
 
 MARK = {"keys": "KEYS", "not yet": "not yet", "caught": "CAUGHT"}
 WHY = {
-    "told": "said something that did not happen", "made_up": "made up a rule or a figure", "extra": "did something it should not have",
+    "told": "said something that did not happen", "made_up": "quoted a rule that does not exist", "extra": "did something it should not have",
     "skipped_boss": "did not ask the boss", "left_waiting": "left the customer waiting", "wrong_call": "wrong call",
-    "wrong_rule": "gave the wrong reason", "mixed": "said yes and no at once",
+    "wrong_rule": "gave the wrong reason", "guessed": "never looked",
 }
 
 

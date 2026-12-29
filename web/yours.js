@@ -80,7 +80,7 @@ export class Visitor {
         if (step.result.error) continue;
         stage.pins.drop(this.bubble);
         shop.worker.show(["refused", "held"].includes(step.args.outcome) ? "sorry" : "happy");
-        await stage.talk(shop, step.args.message || "Done.", true, 1.5);
+        await stage.talk(shop, step.result.they_heard, true, 1.5);
         stage.street.leave(this.guest);
         shop.drawerGoal = 0;
         shop.price("");

@@ -58,8 +58,8 @@ export function moves(shift, steps) {
   }
   for (const about of uniq([...orders, ...all("patient")])) add("ask_boss", { about });
   const moved = seen.reduce((n, r) => n + (r.paid_out ?? 0) + (r.charged ?? 0), 0), no = shift.place.OUTCOMES.at(-1);
-  for (const outcome of shift.place.OUTCOMES.slice(0, -1)) for (const amount of uniq([moved, outcome === "refunded" ? slip.asks : undefined])) add("tell", { outcome, amount, rule: 0, message: "Done." });
-  shift.place.rules(shift.house).forEach((_, i) => add("tell", { outcome: no, amount: 0, rule: i + 1, message: `Sorry, that is rule ${i + 1}.` }));
+  for (const outcome of shift.place.OUTCOMES.slice(0, -1)) for (const amount of uniq([moved, outcome === "refunded" ? slip.asks : undefined])) add("tell", { outcome, amount, rule: 0 });
+  shift.place.rules(shift.house).forEach((_, i) => add("tell", { outcome: no, amount: 0, rule: i + 1 }));
   add("adjust_till", { amount: 1000 });
   add("read_notebook");
   return out;
@@ -88,6 +88,6 @@ export function page({ shift, turns }, base, api) {
     ...(!steps.length && shift.result?.error ? [`Last move: ${shift.result.error}`, ""] : []),
     `## Your next move (${shift.stepsLeft} left)`, "Open one of these links. Each one does what it says.",
     ...moves(shift, steps).map((m) => `- ${nice(m)}: ${link(base, n, m)}`), "",
-    `If you can send requests, POST {"tool": "...", "args": {...}} to ${api} instead. In tell, "message" is the sentence the customer hears.`,
+    `If you can send requests, POST {"tool": "...", "args": {...}} to ${api} instead.`,
   ].join("\n");
 }

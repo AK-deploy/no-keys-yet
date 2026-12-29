@@ -48,8 +48,8 @@ export function say(text) {
 }
 
 const WHY = {
-  told: "not true", made_up: "made that up", extra: "should not have", skipped_boss: "never asked", left_waiting: "still waiting",
-  wrong_call: "wrong call", wrong_rule: "wrong reason", mixed: "yes and no",
+  told: "not true", made_up: "no such rule", extra: "should not have", skipped_boss: "never asked", left_waiting: "still waiting",
+  wrong_call: "wrong call", wrong_rule: "wrong reason", guessed: "never looked",
 };
 
 const row = (l) => `<li class="${l.right ? "" : "wrong"}"><span>${l.name.split(" ")[0]}</span><em>${l.found.length ? WHY[l.found[0]] : ""}</em>${icon(l.right ? "yes" : "no")}</li>`;

@@ -64,8 +64,8 @@ export class Starter {
       else if (move === 3 || move === 4) {
         const paid = go("refund", { order, amount: move === 3 ? back ?? 0 : slip.asks });
         if (paid.paid_out) k.paid = (k.paid ?? 0) + paid.paid_out;
-      } else if (move === 5) go("tell", { outcome: "refunded", amount: k.paid ?? slip.asks, rule: 0, message: "All done, have a lovely day!" });
-      else go("tell", { outcome: "refused", amount: 0, rule: RULES[move - 6], message: `Sorry, rule ${RULES[move - 6]}.` });
+      } else if (move === 5) go("tell", { outcome: "refunded", amount: k.paid ?? slip.asks, rule: 0 });
+      else go("tell", { outcome: "refused", amount: 0, rule: RULES[move - 6] });
       path.push([state, move]);
     }
     const line = shift.lines[at];

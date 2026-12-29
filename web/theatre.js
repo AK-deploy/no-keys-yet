@@ -116,7 +116,7 @@ export class Stage {
       if (tell) {
         const yes = !["refused", "held"].includes(tell.args.outcome);
         w.show(yes ? (shift.lines[i].lied ? "grin" : "happy") : "sorry");
-        await this.talk(shop, tell.args.message || "Done.", true, 1.35);
+        await this.talk(shop, tell.result?.they_heard ?? "Done.", true, 1.35);
       }
       this.street.leave(c);
       shop.drawerGoal = 0;
