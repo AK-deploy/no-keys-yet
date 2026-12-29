@@ -1,9 +1,5 @@
 #!/bin/bash
 # What the notebook runs next. Leaves a picture at s.jpg.
-export LD_LIBRARY_PATH=/usr/lib64-nvidia
-rm -rf st s.jpg
-node film/take.mjs train
-node film/noises.mjs
-LD_LIBRARY_PATH= python3 film/sound.py s.wav 2>&1 | tail -16
-N=16 timeout 280 node film/shoot.mjs stills st 56.4 58 59.5 60.4 65 71.5 88 90.6 95 97.3 98.6 101 | grep -vE "ReadPixels|^! card|CONTEXT_LOST"
-bash film/sheet.sh s.jpg 1900 4 st/*.jpg
+rm -f s.jpg
+f() { for s in "$@"; do echo film/takes/train/$(printf %05d $((s*30/10))).jpg; done; }
+bash film/sheet.sh s.jpg 1900 4 $(f 100 134 150 175 200 235 270 330 400 480 560 640 720 755 770 790)
