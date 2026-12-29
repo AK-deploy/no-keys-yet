@@ -1,7 +1,7 @@
 """Talk to the Future AGI copy on this machine. Python standard library only.
 
-    python3 observe/platform.py keys                 write ~/.fagi.env (stays on this machine)
-    python3 observe/platform.py score NAME START END three evals over the tills counted in that window
+    python3 observe/board.py keys                 write ~/.fagi.env (stays on this machine)
+    python3 observe/board.py score NAME START END three evals over the tills counted in that window
 """
 import json, os, pathlib, sys, time, urllib.error, urllib.request
 
