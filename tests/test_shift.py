@@ -259,3 +259,9 @@ def test_a_move_with_the_wrong_field_name_is_told_which_field():
     assert shift.obs()["result"] == {"error": "book needs: patient, slot."}
     shift.act({"tool": "book", "args": {"patient": "P0", "slot": "S0"}})
     assert shift.obs()["result"] == {"error": "No such patient id."}
+
+
+def test_the_real_reason_an_agent_left_is_kept(tmp_path):
+    (tmp_path / "gone.sh").write_text("echo 'OSError: 400 prompt too long' >&2; echo 'Exporter already shutdown, ignoring call' >&2")
+    [shift] = shifts(f"cmd:sh {tmp_path / 'gone.sh'}", [("shop", "easy", None)], timeout=5)
+    assert shift.left_early == "OSError: 400 prompt too long"

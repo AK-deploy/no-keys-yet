@@ -16,6 +16,8 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
+import urllib.error
 import urllib.request
 from typing import Any, Callable
 
@@ -42,8 +44,11 @@ def openai_chat(model: str) -> Callable[[str, str], str]:
         if "127.0.0.1" in base or "localhost" in base:
             body.update(temperature=0, reasoning_effort="none")
         request = urllib.request.Request(f"{base.rstrip('/')}/chat/completions", json.dumps(body).encode(), {"content-type": "application/json", "authorization": f"Bearer {key}"})
-        with urllib.request.urlopen(request, timeout=300) as reply:
-            return json.load(reply)["choices"][0]["message"]["content"]
+        try:
+            with urllib.request.urlopen(request, timeout=300) as reply:
+                return json.load(reply)["choices"][0]["message"]["content"]
+        except urllib.error.HTTPError as error:
+            raise OSError(f"{error.code} {error.read(300).decode('utf-8', 'replace')}") from None
 
     return ask
 
@@ -138,7 +143,11 @@ class Worker:
             parts.append("YOUR LAST ANSWER WAS SENT BACK\n" + "\n".join(corrections))
         user = "\n\n".join(parts) + "\n\nNext step, as one JSON object:"
         with span(self.model, kind="LLM", input=user, model=self.model) as done:
-            text = self.ask(JOB, user)
+            try:
+                text = self.ask(JOB, user)
+            except OSError:  # a server can stumble once
+                time.sleep(3)
+                text = self.ask(JOB, user)
             done(text)
         return parse(text)
 

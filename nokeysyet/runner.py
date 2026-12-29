@@ -79,7 +79,7 @@ class Process:
             raise Gone(f"no answer in {self.timeout:g} seconds") from None
         if line is None:
             self.child.wait()
-            last = [e.strip() for e in self.errors if e.strip()]
+            last = [e.strip() for e in self.errors if e.strip() and "Exporter already shutdown" not in e]  # the tracer speaks last, and says nothing
             raise Gone(last[-1][:160] if last else "left")
         return line
 

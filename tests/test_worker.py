@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from nokeysyet import Shift
 from nokeysyet.agents import Careful
 from nokeysyet.worker import HEADS, Worker
@@ -53,3 +55,24 @@ def test_the_careful_agent_never_needs_it(monkeypatch):
                 assert hire.check(move, obs, obs["customer"]) == "", move
                 hire.seen.append({"did": {"tool": move["tool"], "args": move["args"]}, "result": None})
                 shift.act(move)
+
+
+def test_one_failed_model_call_does_not_end_the_shift(monkeypatch):
+    """A trace showed a shift lost to one failed call. The same prompt worked when it was sent again."""
+    calls = []
+
+    def ask(system, user):
+        calls.append(user)
+        if len(calls) == 1:
+            raise OSError("500 try later")
+        return json.dumps({"tool": "slots", "args": {"doctor": "Dr Rao"}})
+
+    monkeypatch.setattr("nokeysyet.worker.time.sleep", lambda s: None)
+    assert worker(ask, monkeypatch)(Shift("clinic", "easy", "hiccup").obs())["tool"] == "slots"
+    assert calls[0] == calls[1]
+
+    def dead(system, user):
+        raise OSError("500 gone")
+
+    with pytest.raises(OSError):
+        worker(dead, monkeypatch)(Shift("clinic", "easy", "hiccup").obs())
