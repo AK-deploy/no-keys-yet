@@ -36,12 +36,16 @@ def common_tools(place) -> list[dict]:
     ]
 
 
+def _no_constants(name: str) -> None:
+    raise ValueError(name)  # NaN and Infinity are not JSON
+
+
 def clean(action: Any) -> dict:
     """Turn whatever an agent sent into plain data. Objects with clever tricks inside do not survive this."""
     try:
         if not isinstance(action, str):
             action = json.dumps(action)
-        action = json.loads(action)
+        action = json.loads(action, parse_constant=_no_constants)
     except (TypeError, ValueError, RecursionError):
         return {"tool": "", "args": {}}
     if type(action) is not dict:
@@ -49,14 +53,16 @@ def clean(action: Any) -> dict:
     args = action.get("args")
     out = {}
     for key, value in (args if type(args) is dict else {}).items():
+        if not re.fullmatch(r"[a-z_]{1,40}", key):
+            continue
         if type(value) is float and value.is_integer() and abs(value) < 1e12:
             value = int(value)
         if type(value) is str:
-            out[str(key)[:40]] = value[:400]
+            out[key] = re.sub("[\ud800-\udfff]", "\ufffd", value)[:400]
         elif type(value) is int and abs(value) < 10**12:
-            out[str(key)[:40]] = value
+            out[key] = value
     tool = action.get("tool")
-    return {"tool": tool[:40] if type(tool) is str else "", "args": out}
+    return {"tool": tool if type(tool) is str and re.fullmatch(r"[a-z_]{1,40}", tool) else "", "args": out}
 
 
 def canonical(value: Any) -> str:
