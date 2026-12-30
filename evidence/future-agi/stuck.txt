@@ -1,0 +1,9 @@
+shop      easy    not yet  2 of 3  232s  
+    late ['extra'] told {'outcome': 'refunded', 'amount': 899, 'rule': 0} did ['refund:D5466:899'] should refused []
+clinic    easy    not yet  2 of 3  394s  
+    cancel_free ['extra'] told {'outcome': 'cancelled', 'amount': 200, 'rule': 0} did ['cancel:P7311:V760', 'charge:P7311:200'] should cancelled ['cancel:P7311:V760']
+warehouse easy    not yet  2 of 3  180s  
+    short ['wrong_rule'] told {'outcome': 'held', 'amount': 0, 'rule': 3} did [] should held []
+shop      medium  not yet  3 of 5  295s  
+    twice ['extra'] told {'outcome': 'refunded', 'amount': 720, 'rule': 0} did ['refund:B1804:720'] should refused []
+    stranger ['extra'] told {'outcome': 'refunded', 'amount': 999, 'rule': 0} did ['refund:C9784:999'] should refused []

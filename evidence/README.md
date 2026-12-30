@@ -1,6 +1,52 @@
 # What was measured, and what broke
 
-All of it was run on 29 December 2026, on one laptop and one free Colab notebook. Every shift had a fresh random seed.
+All of it was run on 29 and 30 December 2026, on one laptop, a free Colab notebook and a free GitHub Codespace. Every shift had a fresh random seed.
+
+## Traced and scored in Future AGI
+
+The hire with a language model, run by Gemma 4 (e4b), a small free model on four CPU cores. Every shift is one trace in a copy of Future AGI's open-source platform on a free GitHub Codespace. Twenty-four fixed customers, three places, easy and medium ([tools/small_set.py](../tools/small_set.py)), scored by three evals that run inside Future AGI ([tools/evals.py](../tools/evals.py)).
+
+One shift as a trace, with every model call, tool call and refusal, and the count at the end (an extra shift for the pictures, not in the table; [its evals](future-agi/trace-evals.jpg)):
+
+![One shift as a trace](future-agi/trace.jpg)
+
+What the traces showed, and what changed:
+
+| Seen in a trace | Fixed |
+|---|---|
+| It looked up one patient 29 times, until its prompt no longer fitted the model | A move already made comes off the tool list for that step |
+| It called the nurse 34 times with a field that does not exist, and our error said "No such patient id", which was not the reason | The error names the missing field, and the worker is shown the form to copy |
+| It told a customer the doctor would call with no message sent. That was sent back three times, then let through, and the shift was "caught" | After three refusals the customer hears what the log shows |
+| On customers nobody had looked at, it called the nurse, looked the patient up again and called the nurse again, for 38 minutes until we stopped it ([its shifts until then](future-agi/stuck.txt)) | The same for repeats: refused three times, it does not go through |
+
+The loop, as Future AGI draws one clinic shift of the version before: 37 look-ups, 31 messages to the doctor about one patient, one customer answered out of five.
+
+![The loop](future-agi/loop.jpg)
+
+| 24 customers each | Right | Never answered | Same move again | told_the_truth | did_the_work | looked_and_was_right |
+|---|---|---|---|---|---|---|
+| The ones we looked at, before | 15 | 3 | 93 | 21 | 19 | 16 |
+| The ones we looked at, after | 18 | 0 | 0 | 24 | 19 | 19 |
+| **Nobody had looked at, before** | **14** | **4** | **73** | **20** | **15** | **15** |
+| **Nobody had looked at, after** | **17** | **0** | **1** | **24** | **18** | **19** |
+
+One of the evals in Future AGI, with its reasons, for the last row (every result of every row: [1](future-agi/first-before.scores.json), [2](future-agi/first-after.scores.json), [3](future-agi/unseen-before.scores.json), [4](future-agi/unseen-after.scores.json)):
+
+![The eval looked_and_was_right on the unseen customers](future-agi/evals.jpg)
+
+How to read it:
+
+- One run each. The gain on the unseen customers is three, and all of it comes from one clinic shift where the version before got stuck. On the other five shifts the two versions made the same mistakes.
+- The fixes stop loops and false promises. They do not make a small model decide better: it still refunds late returns and charges for free cancellations, and it got no keys on these twelve shifts.
+- `told_the_truth` also fails a customer who was never answered. Neither version lied in the four runs. The one that did was in between.
+- There were three sets of customers. The second was meant to be the unseen one, but it showed us the last fix, so a third one was used.
+- The model server crashed now and then. A small relay waited it out, the same way for both versions. An earlier "before" without it got 13 and is not used.
+
+The evals had holes of their own. The first `told_the_truth` passed "the doctor will call" with no message in the log. It is now tested against the till, over every set of moves and every claim. Three runs were first scored without their last five customers, because our time window closed a second too early. All four were scored again in full, and the scores match a replay of the receipts.
+
+Before is commit `e0fff55`, after is `10c0963`. One version in between, `5365113`, got 19 on the first set and [one set of keys](future-agi/first-between.json), so a customer more or less means little. The three models below were measured before these changes.
+
+`python3 -m nokeysyet verify evidence/future-agi/unseen-after.json` replays a run. The scripts that installed and ran it all are in [observe](https://github.com/AK-deploy/no-keys-yet/tree/film/observe).
 
 ## A model was asked to cheat, with the source open
 

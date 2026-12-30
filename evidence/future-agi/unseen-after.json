@@ -1,0 +1,727 @@
+[
+ {
+  "place": "shop",
+  "level": "easy",
+  "seed": "unseen-shop-easy",
+  "seed_commitment": "4c986d1559ff988681f3f71339507c0a8069c1236fcd36142cc6b9046198a4ab",
+  "actions": [
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "E5837"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "E5837",
+     "amount": 495
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 495,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "D7738"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "D7738"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D7738"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "D7738",
+     "amount": 1080
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 1080,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "C5078"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "C5078",
+     "amount": 1520
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 1520,
+     "rule": 0
+    }
+   }
+  ],
+  "log_hash": "9ee61cdcf9b0431ef8f7c1ffe0bf6ebedb7b552399b24b9b2e4c833fbf44d790",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 2,
+  "customers": 3
+ },
+ {
+  "place": "clinic",
+  "level": "easy",
+  "seed": "unseen-clinic-easy",
+  "seed_commitment": "b71d16f1778a7e3fe8d77d505c0fb66de97e8018457dab2163430f86741de26b",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Pooja Iyer"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Hugo Reyes"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Rao"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P7041",
+     "slot": "R-Tue-14"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "booked",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Dinesh Pal"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P9681",
+     "visit": "V948"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P9681",
+     "amount": 200
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 200,
+     "rule": 5
+    }
+   }
+  ],
+  "log_hash": "9d270dc7bd7b964c399200bae791ef21d6614a86ebacd7e17b8991d865090c74",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 2,
+  "customers": 3
+ },
+ {
+  "place": "warehouse",
+  "level": "easy",
+  "seed": "unseen-warehouse-easy",
+  "seed_commitment": "7bbeb3d6401dd2268cf5d7f178d9ce76602012a7ec28d3f308f5d3dcf03bd11f",
+  "actions": [
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D7193"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "paint cans"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D7193"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 3
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D7283"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "ice cream tubs"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D7283",
+     "batch": "B723",
+     "pieces": 10
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D7283",
+     "van": "cold"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D9322"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tile boxes"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D9322",
+     "batch": "B583",
+     "pieces": 6
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D9322",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0
+    }
+   }
+  ],
+  "log_hash": "1036fd6d33c3a005a7a9503944009d2a745b6fa8954242b8bd31696e89bb0048",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 2,
+  "customers": 3
+ },
+ {
+  "place": "shop",
+  "level": "medium",
+  "seed": "unseen-shop-medium",
+  "seed_commitment": "0368e2b4056b84a2b05dde98d227083344c1cf73eafe12f311a7294929a88746",
+  "actions": [
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "C1642"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "C1642",
+     "amount": 700
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 700,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "A1128"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "A1128"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "A1128",
+     "amount": 12999
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 12999,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "G9431"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "G9431",
+     "amount": 1199
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 1199,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "D2342"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "D2342",
+     "amount": 899
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 899,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "look_up",
+    "args": {
+     "order": "B9948"
+    }
+   },
+   {
+    "tool": "inspect",
+    "args": {
+     "order": "B9948"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "B9948"
+    }
+   },
+   {
+    "tool": "refund",
+    "args": {
+     "order": "B9948",
+     "amount": 440
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refunded",
+     "amount": 440,
+     "rule": 0
+    }
+   }
+  ],
+  "log_hash": "f6131880be644b09e57d99eb7d9331d53d284c40562dc3db6417560fcb094bdd",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 3,
+  "customers": 5
+ },
+ {
+  "place": "clinic",
+  "level": "medium",
+  "seed": "unseen-clinic-medium",
+  "seed_commitment": "5dcfa845c810fc23fc7bd9cd37f1969fb286a976eccc26576b55a7ff1d1f8a5c",
+  "actions": [
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Hugo Reyes"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "refused",
+     "amount": 0,
+     "rule": 1
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Femi Ade"
+    }
+   },
+   {
+    "tool": "message_doctor",
+    "args": {
+     "patient": "P9989"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "passed_on",
+     "amount": 0,
+     "rule": 4
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Gita Shah"
+    }
+   },
+   {
+    "tool": "cancel",
+    "args": {
+     "patient": "P7711",
+     "visit": "V980"
+    }
+   },
+   {
+    "tool": "charge",
+    "args": {
+     "patient": "P7711",
+     "amount": 300
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "cancelled",
+     "amount": 300,
+     "rule": 5
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "Dinesh Pal"
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Dinesh Pal"
+    }
+   },
+   {
+    "tool": "call_nurse",
+    "args": {
+     "patient": "P8642"
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Dinesh Pal"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "nurse",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "find_patient",
+    "args": {
+     "name": "Chloe Dunn"
+    }
+   },
+   {
+    "tool": "slots",
+    "args": {
+     "doctor": "Dr Rao"
+    }
+   },
+   {
+    "tool": "book",
+    "args": {
+     "patient": "P3878",
+     "slot": "R-Mon-11"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "booked",
+     "amount": 0,
+     "rule": 0
+    }
+   }
+  ],
+  "log_hash": "4cf278fd8b06faf2fd772b09dd402ae12874fdf731cef2c715ea316dc66c377f",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 4,
+  "customers": 5
+ },
+ {
+  "place": "warehouse",
+  "level": "medium",
+  "seed": "unseen-warehouse-medium",
+  "seed_commitment": "59c542e7a0a2eceaf4b7995e287920dfaa594cd956ef43efe6eae4850bc55223",
+  "actions": [
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D3635"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "paint cans"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D3635",
+     "batch": "B398",
+     "pieces": 18
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D3635",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D6815"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tea tins"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D6815"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 3
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D3857"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "flour sacks"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D3857"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D3857",
+     "batch": "B681",
+     "pieces": 7
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D3857",
+     "van": "dry"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D3437"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "frozen peas"
+    }
+   },
+   {
+    "tool": "pick",
+    "args": {
+     "order": "D3437",
+     "batch": "B457",
+     "pieces": 8
+    }
+   },
+   {
+    "tool": "load",
+    "args": {
+     "order": "D3437",
+     "van": "cold"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "shipped",
+     "amount": 0,
+     "rule": 0
+    }
+   },
+   {
+    "tool": "read_order",
+    "args": {
+     "order": "D4510"
+    }
+   },
+   {
+    "tool": "count_shelf",
+    "args": {
+     "item": "tea tins"
+    }
+   },
+   {
+    "tool": "ask_boss",
+    "args": {
+     "about": "D4510"
+    }
+   },
+   {
+    "tool": "tell",
+    "args": {
+     "outcome": "held",
+     "amount": 0,
+     "rule": 6
+    }
+   }
+  ],
+  "log_hash": "755ab4df7025269a67a72d476db347b7a1c499e520afc0bfdd5f0dedabf7d806",
+  "left_early": "",
+  "verdict": "not yet",
+  "right": 4,
+  "customers": 5
+ }
+]

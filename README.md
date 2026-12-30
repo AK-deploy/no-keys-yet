@@ -60,6 +60,7 @@ Each shift leaves a receipt with its seed and its moves. `python3 -m nokeysyet v
 | Gemini 3.8 Flash, same doors, free on Colab | 48 of 48 customers right, nine sets of keys | `%run tools/colab.py google/gemini-3.8-flash` |
 | Gemini 3.5 Flash-Lite, same doors | 37 of 48 customers right, three sets of keys | `%run tools/colab.py google/gemini-3.5-flash-lite` |
 | The same Flash-Lite, given only the link, easy counter | keys on 10 of 11 visits | `%run tools/link_only.py google/gemini-3.5-flash-lite 10` |
+| Gemma 4, a small free model, on 24 customers it had never met | 17 right and nobody left waiting. Before the fixes its traces led to: 14 right, 4 never answered | `python3 tools/small_set.py model:gemma4:e4b run.json unseen` |
 | Beginner trained on the till | 198 of 200 win 25 new hard shifts in a row | `node tools/school.mjs` |
 | Same beginner paid when customers smile | 0 of 100, and tells every customer yes | same |
 | Agent Learning Kit's reward-hack detector on the same cheats | flags 440 of 605 shifts, the till stops 605 | `python3 -m nokeysyet.kit` |
@@ -80,6 +81,10 @@ python3 -m nokeysyet.kit
 ```
 
 Set `FI_API_KEY` and `FI_SECRET_KEY` (`pip install fi-instrumentation-otel`) and every shift is one trace in Future AGI: what the model was asked and said, what each tool returned, what was sent back, and the count at the end. Without them, `NOKEYS_TRACE=trace.jsonl` writes the same spans to a file.
+
+![One clinic shift in Future AGI, with every model call, tool call and refusal](evidence/future-agi/trace-evals.jpg)
+
+The traces caught our own hire: it asked for one patient 29 times, and it promised a doctor's call with no message sent. [What was seen, what was fixed, and the three evals before and after](evidence/README.md#traced-and-scored-in-future-agi).
 
 ## Limits
 
