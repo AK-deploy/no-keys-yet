@@ -1,5 +1,5 @@
 // The pictures for the write-up: one whole shift, its evals, the loop in the version before, and one eval's own results.
-//   node observe/pictures.mjs OUT PROJECT GOOD_TRACE LOOP_TRACE TASK_ID
+//   node observe/pictures.mjs OUT PROJECT GOOD_TRACE LOOP_TRACE TASK_NAME
 import { readFileSync, mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { createRequire } from 'node:module'
@@ -23,6 +23,6 @@ await page.getByText('Evals', { exact: true }).last().click().catch(e => console
 await page.waitForTimeout(4000); await shot('trace-evals')
 await open(`/dashboard/observe/${project}/trace/${loop}`); await shot('loop-page')
 await shot('loop', { x: 0, y: 516, width: 575, height: 344 })
-await open(`/dashboard/tasks/${task}`); await shot('task')
+await open('/dashboard/tasks'); await page.getByText(task).first().click(); await page.waitForTimeout(8000); await shot('task')
 for (const tab of ['Usage', 'Logs', 'Results']) if (await page.getByText(tab, { exact: true }).count()) { await page.getByText(tab, { exact: true }).last().click(); await page.waitForTimeout(5000); await shot('task-' + tab.toLowerCase()) }
 await browser.close()
