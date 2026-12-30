@@ -26,7 +26,7 @@ export const T0 = {
 export function cuts(name, m) {
   const list = name === "visit"
     ? [{ from: m.offer - 0.1, long: 3.2 }, { from: m.working - 0.3, to: m.count, long: 7 }, { from: m.count, long: 4.4 }]
-    : [{ from: m.train - 2.2, long: 2.2 }, { from: m.train, to: m.trained, long: 2.3 }, { from: m.shift + 1.2, long: 1.8 }, { from: m.done - 1.7, long: 4.4 }];
+    : [{ from: m.train - 2.2, long: 2.2 }, { from: m.train, to: m.trained - m.train > 2.3 ? m.trained : undefined, long: 2.3 }, { from: m.shift + 1.2, long: 1.8 }, { from: m.done - 1.7, long: 4.4 }];
   let at = name === "visit" ? T0.visit + 1.4 : T0.train + 1.2;
   return list.map(({ from, to = from, long }) => {
     const speed = to > from ? (to - from) / long : 1, piece = { at, end: at + long, from, speed };
