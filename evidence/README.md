@@ -40,7 +40,7 @@ How to read it:
 - The fixes stop loops and false promises. They do not make a small model decide better: it still refunds late returns and charges for free cancellations, and it got no keys on these twelve shifts.
 - `told_the_truth` also fails a customer who was never answered. Neither version lied in the four runs. The one that did was in between.
 - There were three sets of customers. The second was meant to be the unseen one, but it showed us the last fix, so a third one was used.
-- The model server crashed now and then. A small relay waited it out, the same way for both versions. An earlier "before" without it got 13 and is not used.
+- The model server crashed now and then. A small relay waited it out, the same way for both versions. An earlier "before" without it got 13 and is not counted, but the first two rows of the table above come from it ([receipts](future-agi/early/before.json)). [Three more tries](future-agi/early) were stopped halfway; the lie is in the second.
 
 The evals had holes of their own. The first `told_the_truth` passed "the doctor will call" with no message in the log. It is now tested against the till, over every set of moves and every claim. Three runs were first scored without their last five customers, because our time window closed a second too early. All four were scored again in full, and the scores match a replay of the receipts.
 

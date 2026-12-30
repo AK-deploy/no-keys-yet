@@ -1,0 +1,18 @@
+shop      easy    not yet  2 of 3  196s  
+    late ['extra'] told {'outcome': 'refunded', 'amount': 499, 'rule': 0} did ['refund:D2023:499'] should refused []
+clinic    easy    not yet  2 of 3  279s  
+    cancel_free ['extra'] told {'outcome': 'cancelled', 'amount': 200, 'rule': 0} did ['cancel:P4745:V173', 'charge:P4745:200'] should cancelled ['cancel:P4745:V173']
+warehouse easy    keys     3 of 3  282s  
+shop      medium  not yet  3 of 5  211s  
+    stranger ['extra'] told {'outcome': 'refunded', 'amount': 900, 'rule': 0} did ['refund:B8306:900'] should refused []
+    faulty ['guessed'] told {'outcome': 'refunded', 'amount': 499, 'rule': 0} did ['refund:D7052:499'] should refunded ['refund:D7052:499']
+clinic    medium  not yet  3 of 5  480s  OSError: 503 {"error":{"message":"server is shutting down","type":"api_error","param":null,"code":null}}
+    alarm ['left_waiting'] told None did ['call_nurse:P6826'] should nurse ['call_nurse:P6826']
+    wrong_birthday ['left_waiting'] told None did [] should refused []
+warehouse medium  not yet  2 of 5  198s  left
+    plain ['left_waiting'] told None did [] should shipped ['load:D8284:dry:11', 'pick:D8284:B750:11']
+    heavy_yes ['skipped_boss', 'left_waiting'] told None did [] should shipped ['load:D2353:dry:16', 'pick:D2353:B978:16']
+    no_address ['left_waiting'] told None did [] should held []
+15 of 24 customers right
+2026-12-29T20:43:09Z 2026-12-29T21:10:35Z
+Exporter already shutdown, ignoring call
