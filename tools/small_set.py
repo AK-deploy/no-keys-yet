@@ -35,6 +35,7 @@ def main(agent: str, out: str, which: str = "observe") -> None:
             receipts.append(shift.receipt())
     pathlib.Path(out).write_text(json.dumps(receipts, indent=1))
     print(f"{right} of {total} customers right")
+    time.sleep(20)  # the last till is stored a moment after it is counted; a window that ends too early loses it
     print(began, now())
 
 

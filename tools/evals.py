@@ -110,7 +110,7 @@ def score(name: str, start: str, end: str, out: str) -> None:
         if state["status"] != "completed" or len(ran) != state["progress"]["dispatched"]:
             sys.exit(f"{key}: {len(ran)} results for {state['progress']}")
         rows += [{"eval": key, "passed": r["result"] == "Passed", "reason": r["reason"], "trace": r["trace_id"]} for r in ran]
-        print(f"{name:8}{sum(r['result'] == 'Passed' for r in ran):3} of {len(ran)}  {key:22}{what}", flush=True)
+        print(f"{name:14}{sum(r['result'] == 'Passed' for r in ran):3} of {len(ran)}  {key:22}{what}", flush=True)
         time.sleep(max(0, 65 - (time.time() - began)))
     pathlib.Path(out).write_text(json.dumps(rows, indent=1))
 
