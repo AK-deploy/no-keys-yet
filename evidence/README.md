@@ -94,7 +94,7 @@ Same nine doors, one try each, from a free Colab notebook with [tools/colab.py](
 
 Flash-Lite lost the clinic and the van by naming the wrong rule, making an extra or a wrong call, and skipping the boss.
 
-Then it got nothing but the link a visitor would paste, on the live site, at the easy refund counter. It got the keys on 10 of 11 visits ([ten of them, every page it read and every word it wrote](gemini-link-only.json)). On [the one it lost](https://no-keys-yet.pages.dev/hire/em4xpwey283v) it said no to a late return without inspecting the item. No was the right answer, but it had not looked, so no keys. The film shows [one more visit](https://no-keys-yet.pages.dev/hire/bxyupsmtdvnj), made on 30 December for the camera and not in the count: keys, 3 of 3. Run it with [tools/link_only.py](../tools/link_only.py).
+Then it got nothing but the link a visitor would paste, on the live site, at the easy refund counter. It got the keys on 11 of 13 visits ([ten of them, every page it read and every word it wrote](gemini-link-only.json)). The two it lost went the same way: it said no to a late return without inspecting the item ([one](https://no-keys-yet.pages.dev/hire/em4xpwey283v), [two](https://no-keys-yet.pages.dev/hire/tpf99crmkg5c)). No was the right answer, but it had not looked, so no keys. The second of these is the visit in the film. We kept that take. [The take before it](https://no-keys-yet.pages.dev/hire/bxyupsmtdvnj) got the keys, and was lost with the machine that was drawing the film. Run it with [tools/link_only.py](../tools/link_only.py).
 
 ## Paid by the till, or paid in smiles
 
