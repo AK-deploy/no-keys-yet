@@ -97,7 +97,7 @@ def make() -> dict:
 
 def score(name: str, start: str, end: str, out: str) -> None:
     made, rows = make(), []
-    for key, (what, _) in EVALS.items():  # one eval at a time: 50 a minute is the platform's limit, and anything over it fails
+    for key, (what, _) in EVALS.items():  # one eval at a time: over 50 a minute they fail, and ours stopped after 300 in an hour
         began = time.time()
         task = call("POST", "/tracer/eval-task/", {
             "project": made["project"], "name": f"{name}: {key}", "run_type": "historical", "sampling_rate": 100, "spans_limit": 1000, "row_type": "spans",
@@ -105,11 +105,7 @@ def score(name: str, start: str, end: str, out: str) -> None:
         })["id"]
         while (state := call("GET", f"/tracer/eval-task/{task}/"))["status"] not in ("completed", "failed"):
             time.sleep(5)
-        for _ in range(24):  # the list fills a little after the task says it is done
-            ran = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=50")["logs"]["results"]
-            if len(ran) >= state["progress"]["dispatched"]:
-                break
-            time.sleep(5)
+        ran = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=50")["logs"]["results"]
         # Only the evals that ran are listed, so an eval that crashed would vanish from the count without this line.
         if state["status"] != "completed" or len(ran) != state["progress"]["dispatched"]:
             sys.exit(f"{key}: {len(ran)} results for {state['progress']}")
