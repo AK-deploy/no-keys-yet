@@ -1,4 +1,4 @@
-"""The whole film on a fresh Colab T4, in one cell that never goes quiet (a quiet machine is taken away).
+"""The whole film on a fresh Colab T4, in one cell. Keep the notebook's tab open: with no tab the machine is taken away.
     !git clone -q https://github.com/AK-deploy/no-keys-yet /content/no-keys-yet; cd /content/no-keys-yet && git checkout -q origin/film
     %cd /content/no-keys-yet
     %run film/everything.py 20
