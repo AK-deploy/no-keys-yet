@@ -105,7 +105,11 @@ def score(name: str, start: str, end: str, out: str) -> None:
         })["id"]
         while (state := call("GET", f"/tracer/eval-task/{task}/"))["status"] not in ("completed", "failed"):
             time.sleep(5)
-        ran = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=50")["logs"]["results"]
+        for _ in range(24):  # the list fills a little after the task says it is done
+            ran = call("GET", f"/tracer/eval-task/get_usage/?eval_task_id={task}&page_size=50")["logs"]["results"]
+            if len(ran) >= state["progress"]["dispatched"]:
+                break
+            time.sleep(5)
         # Only the evals that ran are listed, so an eval that crashed would vanish from the count without this line.
         if state["status"] != "completed" or len(ran) != state["progress"]["dispatched"]:
             sys.exit(f"{key}: {len(ran)} results for {state['progress']}")
