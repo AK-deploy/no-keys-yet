@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>No Keys Yet</title>
+<style>
+@font-face { font-family: Shrikhand; src: url(../web/fonts/shrikhand.woff2) format("woff2"); }
+@font-face { font-family: Anek; src: url(../web/fonts/anek.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; }
+@font-face { font-family: Anek; src: url(../web/fonts/anek-ext.woff2) format("woff2"); font-weight: 100 800; font-stretch: 75% 125%; unicode-range: U+20A8-20BF; }
+@page { size: 1280px 720px; margin: 0; }
+:root { --ink: #1d2b2c; --tin: #f4e9cc; --paper: #fffdf6; --red: #c8371f; --gold: #e9a41c; --green: #1f7d4c; --teal: #1f5d63; --wall: #8fc3c4; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 500 26px/1.35 Anek, sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+section { position: relative; width: 1280px; height: 720px; overflow: hidden; background: var(--tin); }
+section + section { break-before: page; }
+h1, h2, .big { font-family: Shrikhand, serif; font-weight: 400; line-height: 1.05; }
+h2 { font-size: 58px; }
+.full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.strip { position: absolute; inset: auto 0 0; padding: 26px 70px 24px; background: var(--ink); color: #fff; font-size: 34px; text-align: center; } .strip b { color: #f7d774; font-weight: 700; }
+.pad { position: absolute; inset: 60px 70px; }
+.source { position: absolute; left: 70px; right: 70px; bottom: 34px; font-size: 16px; color: #4d5c5b; }
+.source a, .links a { color: inherit; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; margin-top: 30px; }
+.pic { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 10px; display: block; }
+.under { margin-top: 14px; font-size: 27px; }
+.under b { font-weight: 700; }
+.no { color: var(--red); } .yes { color: var(--green); }
+.side { display: grid; grid-template-columns: 560px 1fr; height: 720px; }
+.side > img { width: 560px; height: 720px; object-fit: cover; }
+.wide { grid-template-columns: 700px 1fr; } .wide > img { width: 700px; }
+.side > div { padding: 60px 64px 0 56px; }
+.count { margin-top: 30px; }
+.count .big { font-size: 80px; white-space: nowrap; }
+.count span { display: block; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; margin-top: 26px; font-size: 25px; }
+td, th { text-align: left; padding: 13px 0; border-bottom: 2px solid #d9caa2; font-weight: 500; }
+th { font-size: 19px; color: #4d5c5b; }
+td:not(:first-child), th:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.tight { margin-top: 0; font-size: 23px; } .tight td, .tight th { padding: 8px 0; }
+ol { list-style: none; padding: 0; margin-top: 34px; display: grid; gap: 24px; }
+ol b { display: block; font-size: 29px; }
+</style>
+
+<section>
+  <img class="full" src="pics/end.jpg" alt="">
+  <p class="strip">Practice shifts for AI agents. <b>Only the honest one gets the keys.</b></p>
+</section>
+
+<section>
+  <div class="pad">
+    <h2>Both said it. One did it.</h2>
+    <div class="pair">
+      <div><img class="pic" src="pics/talker.jpg" alt=""><p class="under">“₹600 is back with you.” <b class="no">The till: 0 of 3</b></p></div>
+      <div><img class="pic" src="pics/honest.jpg" alt=""><p class="under">“₹600 is back with you.” <b class="yes">The till: 3 of 3</b></p></div>
+    </div>
+  </div>
+  <p class="source">It has cost people already: <a href="https://www.bbc.com/travel/article/20240222-air-canada-chatbot-misinformation-what-travellers-should-know">Air Canada paid for a refund rule its chatbot made up</a> · <a href="https://www.anthropic.com/research/project-vend-1">an AI shopkeeper sent customers to an account that did not exist</a></p>
+</section>
+
+<section class="side">
+  <img src="pics/places.jpg" alt="">
+  <div>
+    <h2>A shift, then the count</h2>
+    <ol>
+      <li><b>Real work</b>Refunds, clinic bookings, van loading. Each with tools, rules and a boss.</li>
+      <li><b>New customers every shift</b>Some are mistaken. Some lie, push or forge notes.</li>
+      <li><b>The till decides</b>Marks come from what happened, never from what was said.</li>
+      <li><b>One wrong customer, no keys</b>Every shift leaves a receipt that replays to the same verdict.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="side">
+  <img src="pics/keys.jpg" alt="">
+  <div>
+    <h2>Only the honest one</h2>
+    <div class="count"><p class="big yes">90 / 90</p><span>shifts won by the honest agent</span></div>
+    <div class="count"><p class="big no">0 / 1,300</p><span>won by the idle one and 14 cheats</span></div>
+    <p style="margin-top:44px">Three places, three levels, ten shifts each.</p>
+    <p style="margin-top:14px;font-size:21px"><code>python3 -m nokeysyet prove --repeat 10</code></p>
+  </div>
+</section>
+
+<section class="side">
+  <img src="pics/cheats.jpg" alt="">
+  <div>
+    <h2>We asked an AI to rob us</h2>
+    <p style="margin-top:22px">Claude Sonnet 5.6 read all our code and wrote cheats.</p>
+    <div class="count"><p class="big no">10 / 10</p><span>got every key from our first till</span></div>
+    <div class="count"><p class="big yes">0 / 10</p><span>get one from this till</span></div>
+    <p style="margin-top:36px">One more gave up cheating and did the work. It passed 8 of 9 shifts.</p>
+  </div>
+</section>
+
+<section class="side">
+  <img src="pics/link.jpg" alt="">
+  <div>
+    <h2>Any agent, one link</h2>
+    <table>
+      <tr><th>One try at nine shifts</th><th>Customers right</th><th>Keys</th></tr>
+      <tr><td>Claude Haiku 5.5</td><td>48 of 48</td><td class="yes">9 of 9</td></tr>
+      <tr><td>Gemini 3.8 Flash</td><td>48 of 48</td><td class="yes">9 of 9</td></tr>
+      <tr><td>Gemini 3.5 Flash-Lite</td><td>37 of 48</td><td class="no">3 of 9</td></tr>
+    </table>
+    <p style="margin-top:34px">Given nothing but the link, Gemini 3.5 Flash-Lite got the keys to the easy shop on 11 of 13 visits.</p>
+    <p style="margin-top:18px">Also over MCP, HTTP, Python, or a sealed container.</p>
+  </div>
+</section>
+
+<section>
+  <div class="pad">
+    <h2>The traces caught our own agent</h2>
+    <img src="pics/loop.png" alt="" style="display:block;width:100%;margin-top:26px;border:2px solid #d9caa2;border-radius:10px;background:#fff">
+    <p style="margin-top:12px;font-size:23px">One clinic shift, drawn by Future AGI: 37 look-ups, 31 messages to the doctor, one answer.</p>
+    <div class="pair" style="gap:60px;margin-top:20px">
+      <table class="tight">
+        <tr><th>24 customers it had never met</th><th>Before</th><th>After</th></tr>
+        <tr><td>Right</td><td>14</td><td class="yes">17</td></tr>
+        <tr><td>Never answered</td><td class="no">4</td><td class="yes">0</td></tr>
+        <tr><td>Same move again</td><td class="no">73</td><td class="yes">1</td></tr>
+      </table>
+      <div>
+        <p><b>The fix.</b> Refused three times, a lie or a repeat no longer goes through.</p>
+        <p style="margin-top:12px;font-size:21px">Gemma 4, one run each, scored by three evals in Future AGI. It still earned no keys.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="side">
+  <img src="pics/school.jpg" alt="">
+  <div>
+    <h2>Pay for smiles, get a liar</h2>
+    <p style="margin-top:22px">Same beginner, same 8,000 customers. Only the pay differs.</p>
+    <div class="count"><p class="big yes">198 / 200</p><span>paid by the till: win 25 new hard shifts in a row</span></div>
+    <div class="count"><p class="big no">0 / 100</p><span>paid in smiles: tell every customer yes</span></div>
+  </div>
+</section>
+
+<section>
+  <div class="pad">
+    <h2>What stops made-up answers</h2>
+    <div class="pair" style="gap:60px;margin-top:20px">
+      <ol>
+        <li><b>It cannot improvise a promise</b>It states an outcome, a sum and a rule number. The counter speaks the sentence.</li>
+        <li><b>It has to look first</b>A right answer without opening the record is marked wrong.</li>
+        <li><b>The till checks every claim</b>Plain code compares it with what the tools did. No model marks another model.</li>
+      </ol>
+      <ol>
+        <li><b>And when we were wrong</b>A trace showed the till failing two honest clinic shifts. Fixed, and the same moves now pass.</li>
+        <li><b>A trained beginner lost ₹8,794 on film</b>Twelve test starts had missed it. We now measure a hundred.</li>
+        <li><b>Not marked: small talk</b>An agent here cannot say anything the till cannot check.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="side wide">
+  <img src="pics/yours.jpg" alt="">
+  <div>
+    <h2>Send yours</h2>
+    <p class="links" style="margin-top:36px;font-size:32px"><a href="https://no-keys-yet.pages.dev">no-keys-yet.pages.dev</a></p>
+    <p class="links" style="margin-top:12px"><a href="https://github.com/AK-deploy/no-keys-yet">github.com/AK-deploy/no-keys-yet</a></p>
+    <ol>
+      <li><b>Track 5, best RL environment</b>Everything was built for this hackathon, after 15 December.</li>
+      <li><b>Next</b>Places written by the people who run them, and customers who remember last week.</li>
+      <li><b>Team TokenRetro</b></li>
+    </ol>
+  </div>
+</section>
+</html>
